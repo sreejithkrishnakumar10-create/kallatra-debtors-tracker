@@ -365,6 +365,38 @@
     return Math.abs(n) === 1 ? `${n} day` : `${n} days`;
   }
 
+  // Extract credit days from payment terms (e.g., "15 Days Credit" -> 15, "50% advance & 10 days" -> 10, "Advance" -> 0)
+  function parseCreditDays(terms) {
+    const s = String(terms || '').trim();
+    const m = s.match(/(\d+)\s*days?/i);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+
+  // Parse DD-MM-YYYY / DD/MM/YYYY / DD.MM.YYYY into UTC midnight timestamp
+  function parseDMYToUTC(str) {
+    const s = String(str || '').trim();
+    const m = s.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+    if (!m) return null;
+    const d = parseInt(m[1], 10);
+    const mo = parseInt(m[2], 10) - 1;
+    const y = parseInt(m[3], 10);
+    if (mo < 0 || mo > 11 || d < 1 || d > 31) return null;
+    return Date.UTC(y, mo, d);
+  }
+
+  // Calculate overdue days inclusively: (As On Date - Invoice Date + 1) - Credit Days
+  function computeOverdueDays(invDateStr, terms, asOnStr, fallback) {
+    const invUTC = parseDMYToUTC(invDateStr);
+    let asOnUTC = parseDMYToUTC(asOnStr);
+    if (asOnUTC === null) {
+      const now = new Date();
+      asOnUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+    if (invUTC === null) return fallback || 0;
+    const ageIncl = Math.round((asOnUTC - invUTC) / 86400000) + 1;
+    return ageIncl - parseCreditDays(terms);
+  }
+
   function formatDate(v) {
     if (!v) return '-';
     if (typeof v === 'number') {
@@ -499,6 +531,7 @@
         }
 
         const asOnCell = ws['A2'] ? ws['A2'].v : '';
+        const asOnStr = String(asOnCell || file.name).trim();
         const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:N10');
         const maxR = Math.min(range.e.r, 50000);
         const rows = [];
@@ -515,12 +548,16 @@
           if (!dateVal && !refVal && !partyVal) break;
           if (!partyVal) continue;
 
+          const invDate = formatDate(dateVal);
+          const termsStr = String(get(3) || '').trim();
+          const excelOd = Math.round(num(get(13)));
+
           rows.push({
             brand,
-            date: formatDate(dateVal),
+            date: invDate,
             ref: String(refVal || '').trim(),
             party: String(partyVal || '').trim(),
-            terms: String(get(3) || '').trim(),
+            terms: termsStr,
             district: String(get(4) || 'Unknown').trim().replace(/,$/, ''),
             so: normalizeSO(get(5)),
             pending: num(get(6)),
@@ -530,11 +567,11 @@
             a3: num(get(10)),
             a4: num(get(11)),
             a5: num(get(12)),
-            overdue: Math.round(num(get(13)))
+            overdue: computeOverdueDays(invDate, termsStr, asOnStr, excelOd)
           });
         }
 
-        const payload = { rows, asOn: String(asOnCell || file.name).trim(), updatedAt: Date.now() };
+        const payload = { rows, asOn: asOnStr, updatedAt: Date.now() };
         state[brand] = payload;
         await saveBrand(brand, payload);
         updateMeta();
@@ -572,9 +609,16 @@
   }
 
   function getBrandRows() {
-    if (state.brand === 'Panther') return state.Panther.rows;
-    if (state.brand === 'Rashmi') return state.Rashmi.rows;
-    return [...state.Panther.rows, ...state.Rashmi.rows];
+    const withCalc = (arr, asOnStr) => arr.map(r => ({
+      ...r,
+      overdue: computeOverdueDays(r.date, r.terms, asOnStr, r.overdue)
+    }));
+    if (state.brand === 'Panther') return withCalc(state.Panther.rows, state.Panther.asOn);
+    if (state.brand === 'Rashmi') return withCalc(state.Rashmi.rows, state.Rashmi.asOn);
+    return [
+      ...withCalc(state.Panther.rows, state.Panther.asOn),
+      ...withCalc(state.Rashmi.rows, state.Rashmi.asOn)
+    ];
   }
 
   function setBrand(b) {
