@@ -776,8 +776,8 @@
             <td class="col-l">${inv.brand}</td>
             <td class="col-l">${inv.date}</td>
             <td class="col-l">${inv.terms || '-'}</td>
-            <td class="col-r" style="font-weight:700;">${formatINR(inv.pending)}</td>
-            <td class="col-r ${inv.overdue > 30 ? 'text-danger' : ''}">${formatDays(inv.overdue)}</td>
+            <td class="col-r ${inv.overdue > 0 ? 'text-danger' : ''}" style="font-weight:700;">${formatINR(inv.pending)}</td>
+            <td class="col-r ${inv.overdue > 0 ? 'text-danger' : ''}">${formatDays(inv.overdue)}</td>
           </tr>`).join('') +
           `</tbody></table></div></td></tr>`;
       }
