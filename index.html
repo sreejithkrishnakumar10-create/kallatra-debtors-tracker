@@ -10,7 +10,6 @@
       --bg: #f4f6fa;
       --card: #ffffff;
       --primary: #1e3a5f;
-      --primary-light: #e8eef5;
       --panther: #0f4c81;
       --rashmi: #b45309;
       --text: #111827;
@@ -18,10 +17,7 @@
       --border: #e5e7eb;
       --danger: #dc2626;
       --danger-bg: #fee2e2;
-      --warn: #d97706;
-      --warn-bg: #fef3c7;
       --ok: #059669;
-      --ok-bg: #d1fae5;
       --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -83,6 +79,20 @@
     .upload-box.loaded { border-color: var(--ok); background: #f0fdf4; border-style: solid; }
     .upload-box label { font-size: 13px; font-weight: 700; color: var(--primary); }
     .upload-meta { font-size: 12px; color: var(--muted); }
+    .publish-note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      color: #1e3a5f;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     input[type="file"] { font-size: 12px; }
 
     .filters-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
@@ -126,10 +136,10 @@
     .age-pill.gt30 .amt { color: var(--danger); }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-    th:first-child, td:first-child { text-align: left; }
-    th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f8fafc; font-weight: 700; }
+    table.dealer-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dealer-table th, table.dealer-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    table.dealer-table th:first-child, table.dealer-table td:first-child { text-align: left; }
+    table.dealer-table th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f8fafc; font-weight: 700; }
     tr.dealer-row { cursor: pointer; transition: background 0.12s; }
     tr.dealer-row:hover { background: #f8fafc; }
     .dealer-name { font-weight: 700; color: var(--text); white-space: normal; min-width: 190px; }
@@ -139,9 +149,53 @@
     .badge-rashmi { background: #fef3c7; color: var(--rashmi); }
     .text-danger { color: var(--danger); font-weight: 700; }
 
-    tr.inv-container td { background: #f8fafc; padding: 0; text-align: left; }
-    .inv-table-wrap { padding: 10px 14px; overflow-x: auto; }
-    .inv-table th { background: #eef2f6; }
+    /* Compact, aligned invoice drill-down table for clean WhatsApp screenshots */
+    tr.inv-container td {
+      background: #f1f5f9;
+      padding: 10px 14px;
+      text-align: left !important;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    .inv-card {
+      display: inline-block;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .inv-header-line {
+      padding: 7px 12px;
+      background: #e8eef5;
+      border-bottom: 1px solid #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    table.inv-table {
+      width: auto;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.inv-table th, table.inv-table td {
+      padding: 6px 14px;
+      border-bottom: 1px solid #e5e7eb;
+      white-space: nowrap;
+    }
+    table.inv-table tbody tr:last-child td { border-bottom: none; }
+    table.inv-table th {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: #475569;
+      background: #f8fafc;
+      font-weight: 700;
+    }
+    table.inv-table .col-l { text-align: left; }
+    table.inv-table .col-r { text-align: right; }
 
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
@@ -166,7 +220,7 @@
   <div class="header-inner">
     <div>
       <div class="brand-title">Kallatra Core — Debtors Tracker</div>
-      <div class="brand-sub" id="asOnText">Upload Panther (JSPL) or Rashmi (Others) report to begin</div>
+      <div class="brand-sub" id="asOnText">Loading report...</div>
     </div>
     <div style="display:flex; gap:8px;">
       <button class="btn btn-header" onclick="toggleUpload()">Upload Daily Files</button>
@@ -181,7 +235,9 @@
   <div class="card" id="uploadPanel">
     <div class="toolbar">
       <strong>Daily Excel Upload (.xlsx)</strong>
-      <button class="btn" onclick="clearSavedData()">Clear Saved Data</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" onclick="clearSavedData()">Clear Local Data</button>
+      </div>
     </div>
     <div class="upload-grid">
       <div class="upload-box" id="boxPanther">
@@ -194,6 +250,10 @@
         <input type="file" id="fileRashmi" accept=".xlsx,.xls" onchange="handleFile(event, 'Rashmi')" />
         <div class="upload-meta" id="metaRashmi">Not uploaded yet</div>
       </div>
+    </div>
+    <div class="publish-note">
+      <span><strong>Share with team:</strong> After uploading today's Excel file(s), download <code>data.json</code> and upload it to your GitHub repo to replace the old one. Everyone with the link will automatically see the updated report.</span>
+      <button class="btn btn-primary" onclick="exportDataJson()">Download data.json</button>
     </div>
   </div>
 
@@ -279,15 +339,13 @@
 <div class="status-toast" id="toast"></div>
 
 <script>
-  // ---- State ----
   let state = {
     brand: 'All',
-    Panther: { rows: [], asOn: '' },
-    Rashmi: { rows: [], asOn: '' },
+    Panther: { rows: [], asOn: '', updatedAt: 0 },
+    Rashmi: { rows: [], asOn: '', updatedAt: 0 },
     expanded: {}
   };
 
-  // Normalize SO name inconsistencies between JSPL & Others reports
   function normalizeSO(raw) {
     const s = String(raw || 'Unassigned').trim();
     if (s.toLowerCase() === 'amal') return 'Amal(ASO)';
@@ -301,6 +359,10 @@
 
   function formatINR(v) {
     return '₹' + Math.round(v).toLocaleString('en-IN');
+  }
+
+  function formatDays(n) {
+    return Math.abs(n) === 1 ? `${n} day` : `${n} days`;
   }
 
   function formatDate(v) {
@@ -322,7 +384,7 @@
     el.textContent = msg;
     el.style.display = 'block';
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    toast._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
   }
 
   function toggleUpload() {
@@ -353,7 +415,7 @@
     });
   }
 
-  async function loadAll() {
+  async function loadAllLocal() {
     const db = await openDB();
     return new Promise((resolve) => {
       const tx = db.transaction(STORE, 'readonly');
@@ -367,22 +429,59 @@
     });
   }
 
+  async function loadSharedJson() {
+    try {
+      const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  }
+
   async function clearSavedData() {
     const db = await openDB();
     const tx = db.transaction(STORE, 'readwrite');
     tx.objectStore(STORE).clear();
-    tx.oncomplete = () => {
-      state.Panther = { rows: [], asOn: '' };
-      state.Rashmi = { rows: [], asOn: '' };
+    tx.oncomplete = async () => {
+      state.Panther = { rows: [], asOn: '', updatedAt: 0 };
+      state.Rashmi = { rows: [], asOn: '', updatedAt: 0 };
       state.expanded = {};
+      const shared = await loadSharedJson();
+      if (shared) {
+        if (shared.Panther && shared.Panther.rows) state.Panther = shared.Panther;
+        if (shared.Rashmi && shared.Rashmi.rows) state.Rashmi = shared.Rashmi;
+      }
       updateMeta();
       populateFilters();
       render();
-      toast('Saved data cleared');
+      toast('Local data cleared');
     };
   }
 
-  // ---- Excel Parser (reads ONLY Detailed sheet, stops at first blank row) ----
+  function exportDataJson() {
+    if (!state.Panther.rows.length && !state.Rashmi.rows.length) {
+      toast('Upload at least one Excel file first');
+      return;
+    }
+    const payload = {
+      Panther: state.Panther,
+      Rashmi: state.Rashmi,
+      exportedAt: Date.now()
+    };
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'data.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('data.json downloaded — upload it to GitHub repo');
+  }
+
+  // ---- Excel Parser ----
   function handleFile(event, brand) {
     const file = event.target.files[0];
     if (!file) return;
@@ -401,10 +500,9 @@
 
         const asOnCell = ws['A2'] ? ws['A2'].v : '';
         const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:N10');
-        const maxR = Math.min(range.e.r, 50000); // Safety cap against 1M empty formatted rows
+        const maxR = Math.min(range.e.r, 50000);
         const rows = [];
 
-        // Row index 4 = Excel Row 5 (first data row after header at Row 4)
         for (let r = 4; r <= maxR; r++) {
           const get = (c) => {
             const cell = ws[XLSX.utils.encode_cell({ r, c })];
@@ -414,35 +512,35 @@
           const refVal = get(1);
           const partyVal = get(2);
 
-          if (!dateVal && !refVal && !partyVal) break; // Stop at first blank row
+          if (!dateVal && !refVal && !partyVal) break;
           if (!partyVal) continue;
 
           rows.push({
             brand,
             date: formatDate(dateVal),
             ref: String(refVal || '').trim(),
-            party: String(partyVal).trim(),
+            party: String(partyVal || '').trim(),
             terms: String(get(3) || '').trim(),
             district: String(get(4) || 'Unknown').trim().replace(/,$/, ''),
             so: normalizeSO(get(5)),
             pending: num(get(6)),
-            a0: num(get(7)),  // < 4 days
-            a1: num(get(8)),  // 5 to 7 days
-            a2: num(get(9)),  // 8 to 14 days
-            a3: num(get(10)), // 15 to 21 days
-            a4: num(get(11)), // 22 to 30 days
-            a5: num(get(12)), // > 30 days
+            a0: num(get(7)),
+            a1: num(get(8)),
+            a2: num(get(9)),
+            a3: num(get(10)),
+            a4: num(get(11)),
+            a5: num(get(12)),
             overdue: Math.round(num(get(13)))
           });
         }
 
-        const payload = { rows, asOn: String(asOnCell || file.name).trim() };
+        const payload = { rows, asOn: String(asOnCell || file.name).trim(), updatedAt: Date.now() };
         state[brand] = payload;
         await saveBrand(brand, payload);
         updateMeta();
         populateFilters();
         render();
-        toast(`Loaded ${rows.length} ${brand} invoices`);
+        toast(`Loaded ${rows.length} ${brand} invoices — click "Download data.json" to share`);
       } catch (err) {
         console.error(err);
         toast('Could not parse file. Check format.');
@@ -581,7 +679,7 @@
       return;
     }
 
-    let html = `<table>
+    let html = `<table class="dealer-table">
       <thead><tr>
         <th>Dealer / Party</th>
         <th>Total Pending</th>
@@ -593,7 +691,7 @@
         <th>&gt; 30d</th>
       </tr></thead><tbody>`;
 
-    dealers.forEach((d, idx) => {
+    dealers.forEach((d) => {
       const safeKey = d.party.replace(/'/g, "\\'");
       const badges = [...d.brands].map(b => `<span class="badge ${b === 'Panther' ? 'badge-panther' : 'badge-rashmi'}">${b}</span>`).join('');
       const isOpen = !!state.expanded[d.party];
@@ -613,17 +711,29 @@
 
       if (isOpen) {
         const sortedInv = [...d.invoices].sort((a, b) => b.overdue - a.overdue);
-        html += `<tr class="inv-container"><td colspan="8"><div class="inv-table-wrap">
-          <table class="inv-table"><thead><tr>
-            <th>Ref. No.</th><th>Brand</th><th>Date</th><th>Terms</th><th>Pending</th><th>Overdue Days</th>
-          </tr></thead><tbody>` +
+        html += `<tr class="inv-container"><td colspan="8">
+          <div class="inv-card">
+            <div class="inv-header-line">
+              <span>${d.party} (${d.invoices.length} invoices)</span>
+              <span>Total: ${formatINR(d.pending)}</span>
+            </div>
+            <table class="inv-table">
+              <thead><tr>
+                <th class="col-l">Ref. No.</th>
+                <th class="col-l">Brand</th>
+                <th class="col-l">Date</th>
+                <th class="col-l">Terms</th>
+                <th class="col-r">Pending</th>
+                <th class="col-r">Overdue Days</th>
+              </tr></thead>
+              <tbody>` +
           sortedInv.map(inv => `<tr>
-            <td style="text-align:left; font-weight:600;">${inv.ref || '-'}</td>
-            <td style="text-align:left;">${inv.brand}</td>
-            <td style="text-align:left;">${inv.date}</td>
-            <td style="text-align:left;">${inv.terms || '-'}</td>
-            <td style="font-weight:700;">${formatINR(inv.pending)}</td>
-            <td class="${inv.overdue > 30 ? 'text-danger' : ''}">${inv.overdue} days</td>
+            <td class="col-l" style="font-weight:600;">${inv.ref || '-'}</td>
+            <td class="col-l">${inv.brand}</td>
+            <td class="col-l">${inv.date}</td>
+            <td class="col-l">${inv.terms || '-'}</td>
+            <td class="col-r" style="font-weight:700;">${formatINR(inv.pending)}</td>
+            <td class="col-r ${inv.overdue > 30 ? 'text-danger' : ''}">${formatDays(inv.overdue)}</td>
           </tr>`).join('') +
           `</tbody></table></div></td></tr>`;
       }
@@ -658,11 +768,20 @@
       .catch(() => toast('Copy failed — try manually'));
   }
 
-  // ---- Init ----
+  // ---- Init: prefer whichever is newer between shared data.json and local IndexedDB ----
   (async () => {
-    const saved = await loadAll();
-    if (saved.Panther) state.Panther = saved.Panther;
-    if (saved.Rashmi) state.Rashmi = saved.Rashmi;
+    const [shared, local] = await Promise.all([loadSharedJson(), loadAllLocal()]);
+    ['Panther', 'Rashmi'].forEach(b => {
+      const s = shared && shared[b] && shared[b].rows ? shared[b] : null;
+      const l = local && local[b] && local[b].rows ? local[b] : null;
+      if (s && l) {
+        state[b] = (s.updatedAt || 0) >= (l.updatedAt || 0) ? s : l;
+      } else if (s) {
+        state[b] = s;
+      } else if (l) {
+        state[b] = l;
+      }
+    });
     updateMeta();
     populateFilters();
     render();
