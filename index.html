@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kallatra Core — Debtors Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --primary: #1e3a5f;
+      --primary-light: #e8eef5;
+      --panther: #0f4c81;
+      --rashmi: #b45309;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --ok: #059669;
+      --ok-bg: #d1fae5;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .header-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-title { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: #f9fafb; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-whatsapp { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .btn-header { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.28); }
+    .btn-header:hover { background: rgba(255,255,255,0.24); }
+
+    .container { max-width: 1100px; margin: 16px auto; padding: 0 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .upload-box {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .upload-box.loaded { border-color: var(--ok); background: #f0fdf4; border-style: solid; }
+    .upload-box label { font-size: 13px; font-weight: 700; color: var(--primary); }
+    .upload-meta { font-size: 12px; color: var(--muted); }
+    input[type="file"] { font-size: 12px; }
+
+    .filters-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.4px; }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+    .seg { display: flex; background: #eef2f6; padding: 3px; border-radius: 10px; gap: 3px; }
+    .seg button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .seg button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--primary); }
+    .kpi-val.danger { color: var(--danger); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .ageing-bar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
+    @media (max-width: 720px) { .ageing-bar-grid { grid-template-columns: repeat(3, 1fr); } }
+    .age-pill { border-radius: 10px; padding: 10px; background: #f8fafc; border: 1px solid var(--border); }
+    .age-pill .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .age-pill .amt { font-size: 13px; font-weight: 700; margin-top: 3px; }
+    .age-pill.gt30 { background: var(--danger-bg); border-color: #fecaca; }
+    .age-pill.gt30 .amt { color: var(--danger); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f8fafc; font-weight: 700; }
+    tr.dealer-row { cursor: pointer; transition: background 0.12s; }
+    tr.dealer-row:hover { background: #f8fafc; }
+    .dealer-name { font-weight: 700; color: var(--text); white-space: normal; min-width: 190px; }
+    .dealer-meta { font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 99px; margin-left: 4px; }
+    .badge-panther { background: #dbeafe; color: var(--panther); }
+    .badge-rashmi { background: #fef3c7; color: var(--rashmi); }
+    .text-danger { color: var(--danger); font-weight: 700; }
+
+    tr.inv-container td { background: #f8fafc; padding: 0; text-align: left; }
+    .inv-table-wrap { padding: 10px 14px; overflow-x: auto; }
+    .inv-table th { background: #eef2f6; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
+    .status-toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      display: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="brand-title">Kallatra Core — Debtors Tracker</div>
+      <div class="brand-sub" id="asOnText">Upload Panther (JSPL) or Rashmi (Others) report to begin</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-header" onclick="toggleUpload()">Upload Daily Files</button>
+      <button class="btn btn-whatsapp" onclick="copySummary()">Share Summary</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Upload Panel -->
+  <div class="card" id="uploadPanel">
+    <div class="toolbar">
+      <strong>Daily Excel Upload (.xlsx)</strong>
+      <button class="btn" onclick="clearSavedData()">Clear Saved Data</button>
+    </div>
+    <div class="upload-grid">
+      <div class="upload-box" id="boxPanther">
+        <label>Jindal Panther (JSPL)</label>
+        <input type="file" id="filePanther" accept=".xlsx,.xls" onchange="handleFile(event, 'Panther')" />
+        <div class="upload-meta" id="metaPanther">Not uploaded yet</div>
+      </div>
+      <div class="upload-box" id="boxRashmi">
+        <label>Rashmi TMT (Others)</label>
+        <input type="file" id="fileRashmi" accept=".xlsx,.xls" onchange="handleFile(event, 'Rashmi')" />
+        <div class="upload-meta" id="metaRashmi">Not uploaded yet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card">
+    <div class="filters-row">
+      <div class="field">
+        <label>Brand</label>
+        <div class="seg" id="brandSeg">
+          <button data-brand="All" class="active" onclick="setBrand('All')">All</button>
+          <button data-brand="Panther" onclick="setBrand('Panther')">Panther</button>
+          <button data-brand="Rashmi" onclick="setBrand('Rashmi')">Rashmi</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>ASO / SO Name</label>
+        <select id="soFilter" onchange="render()">
+          <option value="All">All ASOs / SOs</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>District</label>
+        <select id="districtFilter" onchange="render()">
+          <option value="All">All Districts</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Search Dealer</label>
+        <input type="text" id="searchInput" placeholder="Type dealer name..." oninput="render()" />
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Total Pending</div>
+      <div class="kpi-val" id="kpiTotal">₹0</div>
+      <div class="kpi-sub" id="kpiInvoices">0 invoices</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Overdue &gt; 30 Days</div>
+      <div class="kpi-val danger" id="kpiGt30">₹0</div>
+      <div class="kpi-sub" id="kpiGt30Pct">0% of total</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Active Dealers</div>
+      <div class="kpi-val" id="kpiDealers">0</div>
+      <div class="kpi-sub" id="kpiFilterTag">All Brands</div>
+    </div>
+  </div>
+
+  <!-- Ageing Breakdown -->
+  <div class="card">
+    <strong style="font-size:13px;">Ageing Breakdown</strong>
+    <div class="ageing-bar-grid">
+      <div class="age-pill"><div class="lbl">&lt; 4 days</div><div class="amt" id="age0">₹0</div></div>
+      <div class="age-pill"><div class="lbl">5–7 days</div><div class="amt" id="age1">₹0</div></div>
+      <div class="age-pill"><div class="lbl">8–14 days</div><div class="amt" id="age2">₹0</div></div>
+      <div class="age-pill"><div class="lbl">15–21 days</div><div class="amt" id="age3">₹0</div></div>
+      <div class="age-pill"><div class="lbl">22–30 days</div><div class="amt" id="age4">₹0</div></div>
+      <div class="age-pill gt30"><div class="lbl">&gt; 30 days</div><div class="amt" id="age5">₹0</div></div>
+    </div>
+  </div>
+
+  <!-- Dealer Table -->
+  <div class="card">
+    <div class="toolbar">
+      <strong style="font-size:14px;">Dealerwise Debtors <span style="color:var(--muted); font-weight:400; font-size:12px;">(Tap a dealer to view invoices)</span></strong>
+      <select id="sortSelect" style="width:auto;" onchange="render()">
+        <option value="pending_desc">Sort: Highest Pending</option>
+        <option value="gt30_desc">Sort: Highest &gt; 30 Days</option>
+        <option value="name_asc">Sort: Dealer Name (A–Z)</option>
+      </select>
+    </div>
+    <div class="table-wrap" id="tableArea">
+      <div class="empty">No data loaded yet. Upload your daily Panther and/or Rashmi Excel report above.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="status-toast" id="toast"></div>
+
+<script>
+  // ---- State ----
+  let state = {
+    brand: 'All',
+    Panther: { rows: [], asOn: '' },
+    Rashmi: { rows: [], asOn: '' },
+    expanded: {}
+  };
+
+  // Normalize SO name inconsistencies between JSPL & Others reports
+  function normalizeSO(raw) {
+    const s = String(raw || 'Unassigned').trim();
+    if (s.toLowerCase() === 'amal') return 'Amal(ASO)';
+    return s;
+  }
+
+  function num(v) {
+    const n = parseFloat(String(v ?? '').replace(/,/g, ''));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function formatINR(v) {
+    return '₹' + Math.round(v).toLocaleString('en-IN');
+  }
+
+  function formatDate(v) {
+    if (!v) return '-';
+    if (typeof v === 'number') {
+      const d = XLSX.SSF.parse_date_code(v);
+      if (d) return `${String(d.d).padStart(2,'0')}-${String(d.m).padStart(2,'0')}-${d.y}`;
+    }
+    const str = String(v).trim();
+    const dt = new Date(str);
+    if (!isNaN(dt.getTime())) {
+      return `${String(dt.getDate()).padStart(2,'0')}-${String(dt.getMonth()+1).padStart(2,'0')}-${dt.getFullYear()}`;
+    }
+    return str;
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+  }
+
+  function toggleUpload() {
+    const p = document.getElementById('uploadPanel');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  }
+
+  // ---- IndexedDB persistence ----
+  const DB_NAME = 'kallatra_debtors_db';
+  const STORE = 'reports';
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveBrand(brand, data) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(data, brand);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function loadAll() {
+    const db = await openDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const st = tx.objectStore(STORE);
+      const out = {};
+      const r1 = st.get('Panther');
+      const r2 = st.get('Rashmi');
+      r1.onsuccess = () => { if (r1.result) out.Panther = r1.result; };
+      r2.onsuccess = () => { if (r2.result) out.Rashmi = r2.result; };
+      tx.oncomplete = () => resolve(out);
+    });
+  }
+
+  async function clearSavedData() {
+    const db = await openDB();
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).clear();
+    tx.oncomplete = () => {
+      state.Panther = { rows: [], asOn: '' };
+      state.Rashmi = { rows: [], asOn: '' };
+      state.expanded = {};
+      updateMeta();
+      populateFilters();
+      render();
+      toast('Saved data cleared');
+    };
+  }
+
+  // ---- Excel Parser (reads ONLY Detailed sheet, stops at first blank row) ----
+  function handleFile(event, brand) {
+    const file = event.target.files[0];
+    if (!file) return;
+    toast(`Reading ${brand} file...`);
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array', sheets: ['Detailed'] });
+        const ws = wb.Sheets['Detailed'];
+        if (!ws) {
+          toast('Error: "Detailed" sheet not found in this file.');
+          return;
+        }
+
+        const asOnCell = ws['A2'] ? ws['A2'].v : '';
+        const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:N10');
+        const maxR = Math.min(range.e.r, 50000); // Safety cap against 1M empty formatted rows
+        const rows = [];
+
+        // Row index 4 = Excel Row 5 (first data row after header at Row 4)
+        for (let r = 4; r <= maxR; r++) {
+          const get = (c) => {
+            const cell = ws[XLSX.utils.encode_cell({ r, c })];
+            return cell ? cell.v : null;
+          };
+          const dateVal = get(0);
+          const refVal = get(1);
+          const partyVal = get(2);
+
+          if (!dateVal && !refVal && !partyVal) break; // Stop at first blank row
+          if (!partyVal) continue;
+
+          rows.push({
+            brand,
+            date: formatDate(dateVal),
+            ref: String(refVal || '').trim(),
+            party: String(partyVal).trim(),
+            terms: String(get(3) || '').trim(),
+            district: String(get(4) || 'Unknown').trim().replace(/,$/, ''),
+            so: normalizeSO(get(5)),
+            pending: num(get(6)),
+            a0: num(get(7)),  // < 4 days
+            a1: num(get(8)),  // 5 to 7 days
+            a2: num(get(9)),  // 8 to 14 days
+            a3: num(get(10)), // 15 to 21 days
+            a4: num(get(11)), // 22 to 30 days
+            a5: num(get(12)), // > 30 days
+            overdue: Math.round(num(get(13)))
+          });
+        }
+
+        const payload = { rows, asOn: String(asOnCell || file.name).trim() };
+        state[brand] = payload;
+        await saveBrand(brand, payload);
+        updateMeta();
+        populateFilters();
+        render();
+        toast(`Loaded ${rows.length} ${brand} invoices`);
+      } catch (err) {
+        console.error(err);
+        toast('Could not parse file. Check format.');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function updateMeta() {
+    ['Panther', 'Rashmi'].forEach(b => {
+      const box = document.getElementById('box' + b);
+      const meta = document.getElementById('meta' + b);
+      if (state[b].rows.length) {
+        box.classList.add('loaded');
+        const tot = state[b].rows.reduce((s, r) => s + r.pending, 0);
+        meta.textContent = `${state[b].asOn} • ${state[b].rows.length} invoices • ${formatINR(tot)}`;
+      } else {
+        box.classList.remove('loaded');
+        meta.textContent = 'Not uploaded yet';
+      }
+    });
+
+    const parts = [];
+    if (state.Panther.rows.length) parts.push(`Panther: ${state.Panther.asOn}`);
+    if (state.Rashmi.rows.length) parts.push(`Rashmi: ${state.Rashmi.asOn}`);
+    document.getElementById('asOnText').textContent = parts.length
+      ? parts.join('  |  ')
+      : 'Upload Panther (JSPL) or Rashmi (Others) report to begin';
+  }
+
+  function getBrandRows() {
+    if (state.brand === 'Panther') return state.Panther.rows;
+    if (state.brand === 'Rashmi') return state.Rashmi.rows;
+    return [...state.Panther.rows, ...state.Rashmi.rows];
+  }
+
+  function setBrand(b) {
+    state.brand = b;
+    document.querySelectorAll('#brandSeg button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.brand === b);
+    });
+    populateFilters();
+    render();
+  }
+
+  function populateFilters() {
+    const rows = getBrandRows();
+    const soSel = document.getElementById('soFilter');
+    const distSel = document.getElementById('districtFilter');
+    const prevSO = soSel.value;
+    const prevDist = distSel.value;
+
+    const sos = [...new Set(rows.map(r => r.so))].sort();
+    const dists = [...new Set(rows.map(r => r.district))].sort();
+
+    soSel.innerHTML = '<option value="All">All ASOs / SOs</option>' + sos.map(s => `<option value="${s}">${s}</option>`).join('');
+    distSel.innerHTML = '<option value="All">All Districts</option>' + dists.map(d => `<option value="${d}">${d}</option>`).join('');
+
+    if (sos.includes(prevSO)) soSel.value = prevSO;
+    if (dists.includes(prevDist)) distSel.value = prevDist;
+  }
+
+  function getFilteredRows() {
+    const so = document.getElementById('soFilter').value;
+    const dist = document.getElementById('districtFilter').value;
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    return getBrandRows().filter(r => {
+      if (so !== 'All' && r.so !== so) return false;
+      if (dist !== 'All' && r.district !== dist) return false;
+      if (q && !r.party.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function groupDealers(rows) {
+    const map = {};
+    rows.forEach(r => {
+      const key = r.party;
+      if (!map[key]) {
+        map[key] = {
+          party: r.party,
+          district: r.district,
+          so: r.so,
+          brands: new Set(),
+          pending: 0, a0: 0, a1: 0, a2: 0, a3: 0, a4: 0, a5: 0,
+          invoices: []
+        };
+      }
+      const d = map[key];
+      d.brands.add(r.brand);
+      d.pending += r.pending;
+      d.a0 += r.a0; d.a1 += r.a1; d.a2 += r.a2; d.a3 += r.a3; d.a4 += r.a4; d.a5 += r.a5;
+      d.invoices.push(r);
+    });
+    return Object.values(map);
+  }
+
+  function toggleDealer(key) {
+    state.expanded[key] = !state.expanded[key];
+    render();
+  }
+
+  function render() {
+    const rows = getFilteredRows();
+    const dealers = groupDealers(rows);
+
+    let total = 0, a0 = 0, a1 = 0, a2 = 0, a3 = 0, a4 = 0, a5 = 0;
+    rows.forEach(r => {
+      total += r.pending; a0 += r.a0; a1 += r.a1; a2 += r.a2; a3 += r.a3; a4 += r.a4; a5 += r.a5;
+    });
+
+    document.getElementById('kpiTotal').textContent = formatINR(total);
+    document.getElementById('kpiInvoices').textContent = `${rows.length} invoices`;
+    document.getElementById('kpiGt30').textContent = formatINR(a5);
+    document.getElementById('kpiGt30Pct').textContent = total ? `${((a5 / total) * 100).toFixed(1)}% of total` : '0% of total';
+    document.getElementById('kpiDealers').textContent = dealers.length;
+    document.getElementById('kpiFilterTag').textContent = state.brand === 'All' ? 'All Brands' : state.brand;
+
+    document.getElementById('age0').textContent = formatINR(a0);
+    document.getElementById('age1').textContent = formatINR(a1);
+    document.getElementById('age2').textContent = formatINR(a2);
+    document.getElementById('age3').textContent = formatINR(a3);
+    document.getElementById('age4').textContent = formatINR(a4);
+    document.getElementById('age5').textContent = formatINR(a5);
+
+    const sort = document.getElementById('sortSelect').value;
+    dealers.sort((x, y) => {
+      if (sort === 'gt30_desc') return y.a5 - x.a5;
+      if (sort === 'name_asc') return x.party.localeCompare(y.party);
+      return y.pending - x.pending;
+    });
+
+    const area = document.getElementById('tableArea');
+    if (!dealers.length) {
+      area.innerHTML = '<div class="empty">No matching debtors found. Try changing filters or upload today\'s file.</div>';
+      return;
+    }
+
+    let html = `<table>
+      <thead><tr>
+        <th>Dealer / Party</th>
+        <th>Total Pending</th>
+        <th>&lt; 4d</th>
+        <th>5–7d</th>
+        <th>8–14d</th>
+        <th>15–21d</th>
+        <th>22–30d</th>
+        <th>&gt; 30d</th>
+      </tr></thead><tbody>`;
+
+    dealers.forEach((d, idx) => {
+      const safeKey = d.party.replace(/'/g, "\\'");
+      const badges = [...d.brands].map(b => `<span class="badge ${b === 'Panther' ? 'badge-panther' : 'badge-rashmi'}">${b}</span>`).join('');
+      const isOpen = !!state.expanded[d.party];
+      html += `<tr class="dealer-row" onclick="toggleDealer('${safeKey}')">
+        <td>
+          <div class="dealer-name">${isOpen ? '▾' : '▸'} ${d.party} ${badges}</div>
+          <div class="dealer-meta">${d.so} • ${d.district} • ${d.invoices.length} inv</div>
+        </td>
+        <td style="font-weight:700;">${formatINR(d.pending)}</td>
+        <td>${d.a0 ? formatINR(d.a0) : '-'}</td>
+        <td>${d.a1 ? formatINR(d.a1) : '-'}</td>
+        <td>${d.a2 ? formatINR(d.a2) : '-'}</td>
+        <td>${d.a3 ? formatINR(d.a3) : '-'}</td>
+        <td>${d.a4 ? formatINR(d.a4) : '-'}</td>
+        <td class="${d.a5 ? 'text-danger' : ''}">${d.a5 ? formatINR(d.a5) : '-'}</td>
+      </tr>`;
+
+      if (isOpen) {
+        const sortedInv = [...d.invoices].sort((a, b) => b.overdue - a.overdue);
+        html += `<tr class="inv-container"><td colspan="8"><div class="inv-table-wrap">
+          <table class="inv-table"><thead><tr>
+            <th>Ref. No.</th><th>Brand</th><th>Date</th><th>Terms</th><th>Pending</th><th>Overdue Days</th>
+          </tr></thead><tbody>` +
+          sortedInv.map(inv => `<tr>
+            <td style="text-align:left; font-weight:600;">${inv.ref || '-'}</td>
+            <td style="text-align:left;">${inv.brand}</td>
+            <td style="text-align:left;">${inv.date}</td>
+            <td style="text-align:left;">${inv.terms || '-'}</td>
+            <td style="font-weight:700;">${formatINR(inv.pending)}</td>
+            <td class="${inv.overdue > 30 ? 'text-danger' : ''}">${inv.overdue} days</td>
+          </tr>`).join('') +
+          `</tbody></table></div></td></tr>`;
+      }
+    });
+
+    html += '</tbody></table>';
+    area.innerHTML = html;
+  }
+
+  function copySummary() {
+    const rows = getFilteredRows();
+    if (!rows.length) { toast('Nothing to share yet'); return; }
+    const dealers = groupDealers(rows).sort((a, b) => b.pending - a.pending);
+    const total = rows.reduce((s, r) => s + r.pending, 0);
+    const gt30 = rows.reduce((s, r) => s + r.a5, 0);
+    const so = document.getElementById('soFilter').value;
+    const lines = [
+      `*Kallatra Core — Debtors Summary*`,
+      `Brand: ${state.brand} | ASO: ${so}`,
+      `Total Pending: ${formatINR(total)}`,
+      `> 30 Days: ${formatINR(gt30)}`,
+      `Dealers: ${dealers.length}`,
+      `---`
+    ];
+    dealers.slice(0, 15).forEach(d => {
+      lines.push(`• ${d.party}: ${formatINR(d.pending)}${d.a5 ? ` (>30d: ${formatINR(d.a5)})` : ''}`);
+    });
+    if (dealers.length > 15) lines.push(`...and ${dealers.length - 15} more dealers.`);
+
+    navigator.clipboard.writeText(lines.join('\n'))
+      .then(() => toast('Summary copied for WhatsApp!'))
+      .catch(() => toast('Copy failed — try manually'));
+  }
+
+  // ---- Init ----
+  (async () => {
+    const saved = await loadAll();
+    if (saved.Panther) state.Panther = saved.Panther;
+    if (saved.Rashmi) state.Rashmi = saved.Rashmi;
+    updateMeta();
+    populateFilters();
+    render();
+    if (state.Panther.rows.length || state.Rashmi.rows.length) {
+      document.getElementById('uploadPanel').style.display = 'none';
+    }
+  })();
+</script>
+</body>
+</html>
