@@ -439,7 +439,7 @@
         </div>
       </div>
       <div style="font-size:11.5px; color:var(--muted); margin-top:8px;">
-        Tick the checkbox on the left of any customer row to turn their name, pending, and all ageing amounts red. Checkboxes are excluded from the downloaded PNG.
+        Tick the checkbox on the left of any customer row to turn their name, pending, and all ageing amounts red. Export splits long tables into 2 equal PNGs (both with headers).
       </div>
     </div>
 
@@ -609,10 +609,12 @@
     });
   }
 
-  // ---- Direct PNG Download to Laptop (unclipped, high-res) ----
+  // ---- Export Reports Table as 2 Equal High-Quality PNGs (both with headers) ----
   async function exportReportImage() {
     const target = document.getElementById('reportExportTarget');
-    if (!target) {
+    const banner = document.getElementById('reportBanner');
+    const table = document.getElementById('reportTable');
+    if (!target || !banner || !table) {
       toast('No report table to export');
       return;
     }
@@ -621,44 +623,120 @@
       return;
     }
 
+    const dataRows = [...table.querySelectorAll('tbody tr[data-party]')];
+    const grandTotalRow = table.querySelector('tbody tr.grand-total');
+    if (!dataRows.length) {
+      toast('No customer rows to export');
+      return;
+    }
+
     const btn = document.getElementById('exportImgBtn');
     const prevLabel = btn.textContent;
     btn.disabled = true;
-    btn.textContent = 'Saving PNG...';
-    toast('Generating high-quality PNG...');
+    btn.textContent = 'Saving 2 PNGs...';
+    toast('Generating 2 high-quality images...');
 
     try {
-      const w = Math.ceil(target.scrollWidth) + 2;
-      const h = Math.ceil(target.scrollHeight) + 2;
-      const canvas = await html2canvas(target, {
-        scale: 2,
-        backgroundColor: '#ffffff',
-        useCORS: true,
-        logging: false,
-        width: w,
-        height: h,
-        windowWidth: w + 80,
-        windowHeight: h + 80
-      });
-
       const so = document.getElementById('repSoFilter').value;
       const safeBrand = state.repBrand === 'All' ? 'All' : state.repBrand;
       const safeSo = so === 'All' ? 'All-ASOs' : so.replace(/[^a-zA-Z0-9_-]/g, '_');
-      const fileName = `Kallatra-Debtors-${safeBrand}-${safeSo}.png`;
 
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1.0));
-      if (!blob) throw new Error('Canvas conversion failed');
+      // Split rows into 2 equal halves
+      const mid = Math.ceil(dataRows.length / 2);
+      const parts = [
+        { rows: dataRows.slice(0, mid), includeTotal: false, suffix: 'Part1' },
+        { rows: dataRows.slice(mid), includeTotal: true, suffix: 'Part2' }
+      ].filter(p => p.rows.length > 0);
 
-      // Direct file download to laptop/PC Downloads folder
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      toast(`Saved ${fileName} to Downloads!`);
+      // Measure current column widths so both images line up identically
+      const headerCells = [...table.querySelectorAll('thead th')];
+      const colWidths = headerCells.map(th => Math.ceil(th.getBoundingClientRect().width));
+
+      for (let idx = 0; idx < parts.length; idx++) {
+        const part = parts[idx];
+        const partLabel = parts.length > 1 ? ` (Part ${idx + 1} of ${parts.length})` : '';
+
+        // Build an off-screen clone with banner + header + this half's rows
+        const wrap = document.createElement('div');
+        wrap.className = 'report-export-wrap';
+        wrap.style.position = 'fixed';
+        wrap.style.left = '-99999px';
+        wrap.style.top = '0';
+        wrap.style.background = '#ffffff';
+        wrap.style.display = 'inline-block';
+
+        const bannerClone = banner.cloneNode(true);
+        const titleSpan = bannerClone.querySelector('span');
+        if (titleSpan) titleSpan.textContent += partLabel;
+        wrap.appendChild(bannerClone);
+
+        const tblClone = document.createElement('table');
+        tblClone.className = 'report-table';
+        tblClone.style.tableLayout = 'fixed';
+
+        const colgroup = document.createElement('colgroup');
+        colWidths.forEach(w => {
+          const col = document.createElement('col');
+          col.style.width = w + 'px';
+          colgroup.appendChild(col);
+        });
+        tblClone.appendChild(colgroup);
+
+        const theadClone = table.querySelector('thead').cloneNode(true);
+        tblClone.appendChild(theadClone);
+
+        const tbodyClone = document.createElement('tbody');
+        part.rows.forEach((tr, rIdx) => {
+          const rowClone = tr.cloneNode(true);
+          rowClone.style.background = rIdx % 2 === 1 ? '#fafafa' : '#ffffff';
+          tbodyClone.appendChild(rowClone);
+        });
+        if (part.includeTotal && grandTotalRow) {
+          tbodyClone.appendChild(grandTotalRow.cloneNode(true));
+        }
+        tblClone.appendChild(tbodyClone);
+        wrap.appendChild(tblClone);
+
+        document.body.appendChild(wrap);
+
+        const w = Math.ceil(wrap.scrollWidth) + 2;
+        const h = Math.ceil(wrap.scrollHeight) + 2;
+        const canvas = await html2canvas(wrap, {
+          scale: 2,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          logging: false,
+          width: w,
+          height: h,
+          windowWidth: w + 80,
+          windowHeight: h + 80
+        });
+
+        wrap.remove();
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1.0));
+        if (!blob) throw new Error('Canvas conversion failed');
+
+        const fileName = parts.length > 1
+          ? `Kallatra-Debtors-${safeBrand}-${safeSo}-${part.suffix}.png`
+          : `Kallatra-Debtors-${safeBrand}-${safeSo}.png`;
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        // Small pause so browsers don't block the second automatic download
+        if (idx < parts.length - 1) {
+          await new Promise(r => setTimeout(r, 450));
+        }
+      }
+
+      toast(parts.length > 1 ? 'Saved Part 1 & Part 2 PNGs to Downloads!' : 'Saved PNG to Downloads!');
     } catch (err) {
       console.error(err);
       toast('Export failed. Try again.');
