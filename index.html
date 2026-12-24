@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kallatra Core — Debtors Tracker</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       --bg: #f4f6fa;
@@ -68,6 +69,7 @@
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { opacity: 0.92; }
     .btn-whatsapp { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .btn-whatsapp:hover { opacity: 0.92; }
     .btn-header { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.28); }
     .btn-header:hover { background: rgba(255,255,255,0.24); }
 
@@ -213,37 +215,16 @@
     table.inv-table .col-l { text-align: left; }
     table.inv-table .col-r { text-align: right; }
 
-    /* Reports Tab — WhatsApp-ready Excel-style grid */
-    .red-toggles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      align-items: center;
-    }
-    .red-toggles-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-right: 4px; }
-    .red-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      cursor: pointer;
-      user-select: none;
-    }
-    .red-chip input { accent-color: var(--danger); cursor: pointer; }
-    .red-chip.active { background: var(--danger-bg); border-color: #fca5a5; color: var(--danger); }
-
+    /* Reports Tab — External column checkboxes + Exportable Excel-style grid */
+    .report-scroll-outer { overflow-x: auto; padding-bottom: 4px; }
     .report-sheet {
+      display: inline-block;
+      min-width: 100%;
+      background: #fff;
+    }
+    .report-export-wrap {
       background: #fff;
       border: 1px solid #9ca3af;
-      overflow-x: auto;
     }
     .report-sheet-banner {
       background: #e8eef5;
@@ -269,6 +250,36 @@
       padding: 4px 8px;
       white-space: nowrap;
     }
+    /* Checkbox row sitting outside the table border */
+    table.report-chk-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+    table.report-chk-table td {
+      padding: 2px 4px;
+      text-align: center;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+    table.report-chk-table input[type="checkbox"] {
+      accent-color: var(--danger);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+    }
+    .chk-label.active { color: var(--danger); }
+
     table.report-table thead th {
       background: #f1f5f9;
       color: #111827;
@@ -379,7 +390,7 @@
       </div>
     </div>
 
-    <!-- KPIs (Active Dealers removed) -->
+    <!-- KPIs -->
     <div class="kpi-grid">
       <div class="kpi">
         <div class="kpi-label">Total Pending</div>
@@ -448,24 +459,16 @@
             <option value="pending_desc">Pending Amount (Highest)</option>
           </select>
         </div>
+        <div class="field" style="display:flex; justify-content:flex-end;">
+          <button class="btn btn-whatsapp" id="exportImgBtn" onclick="exportReportImage()" style="width:100%; justify-content:center; padding:10px 14px;">Export as Image (PNG)</button>
+        </div>
       </div>
-
-      <!-- Column Red-Text Toggles -->
-      <div class="red-toggles">
-        <span class="red-toggles-title">Red Text Columns:</span>
-        <label class="red-chip" data-col="party"><input type="checkbox" onchange="toggleRedCol('party', this)" /> Party's Name</label>
-        <label class="red-chip" data-col="so"><input type="checkbox" onchange="toggleRedCol('so', this)" /> SO Name</label>
-        <label class="red-chip" data-col="pending"><input type="checkbox" onchange="toggleRedCol('pending', this)" /> Total Pending</label>
-        <label class="red-chip" data-col="a0"><input type="checkbox" onchange="toggleRedCol('a0', this)" /> &lt; 4 days</label>
-        <label class="red-chip" data-col="a1"><input type="checkbox" onchange="toggleRedCol('a1', this)" /> 5 to 7 days</label>
-        <label class="red-chip" data-col="a2"><input type="checkbox" onchange="toggleRedCol('a2', this)" /> 8 to 14 days</label>
-        <label class="red-chip" data-col="a3"><input type="checkbox" onchange="toggleRedCol('a3', this)" /> 15 to 21 days</label>
-        <label class="red-chip" data-col="a4"><input type="checkbox" onchange="toggleRedCol('a4', this)" /> 22 to 30 days</label>
-        <label class="red-chip active" data-col="a5"><input type="checkbox" checked onchange="toggleRedCol('a5', this)" /> &gt; 30 days</label>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:8px;">
+        Tick the checkbox above any column to turn that entire column red. Checkboxes are excluded from the exported image.
       </div>
     </div>
 
-    <div class="report-sheet" id="reportArea">
+    <div class="report-scroll-outer" id="reportArea">
       <div class="empty">No data loaded yet. Upload your daily Panther and/or Rashmi Excel report above.</div>
     </div>
   </div>
@@ -579,10 +582,78 @@
     }
   }
 
-  function toggleRedCol(col, checkbox) {
-    state.redCols[col] = checkbox.checked;
-    checkbox.parentElement.classList.toggle('active', checkbox.checked);
+  function toggleRedCol(col, checked) {
+    state.redCols[col] = checked;
     renderReports();
+  }
+
+  // ---- Export Reports Table as a single High-Quality PNG Image ----
+  async function exportReportImage() {
+    const target = document.getElementById('reportExportTarget');
+    if (!target) {
+      toast('No report table to export');
+      return;
+    }
+    if (typeof html2canvas === 'undefined') {
+      toast('Image export library still loading — try again');
+      return;
+    }
+
+    const btn = document.getElementById('exportImgBtn');
+    const prevLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Generating image...';
+    toast('Generating high-quality image...');
+
+    try {
+      // Capture full unclipped table at 2x resolution
+      const canvas = await html2canvas(target, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+        width: target.scrollWidth,
+        height: target.scrollHeight,
+        windowWidth: Math.max(target.scrollWidth + 40, document.documentElement.clientWidth)
+      });
+
+      const so = document.getElementById('repSoFilter').value;
+      const safeBrand = state.repBrand === 'All' ? 'All' : state.repBrand;
+      const safeSo = so === 'All' ? 'All-ASOs' : so.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const fileName = `Kallatra-Debtors-${safeBrand}-${safeSo}.png`;
+
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1.0));
+      if (!blob) throw new Error('Canvas conversion failed');
+
+      // On mobile browsers that support sharing image files, open share sheet for WhatsApp
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: fileName });
+          toast('Image shared!');
+          return;
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === 'AbortError') return;
+        }
+      }
+
+      // Desktop / fallback: direct download as single PNG
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('High-quality PNG downloaded!');
+    } catch (err) {
+      console.error(err);
+      toast('Export failed. Try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prevLabel;
+    }
   }
 
   // ---- IndexedDB persistence ----
@@ -984,27 +1055,51 @@
 
     const rc = state.redCols;
     const cls = (col, base) => `${base}${rc[col] ? ' cell-red' : ''}`;
+    const chk = (col, label) => `
+      <label class="chk-label ${rc[col] ? 'active' : ''}" title="Turn ${label} column red">
+        <input type="checkbox" ${rc[col] ? 'checked' : ''} onchange="toggleRedCol('${col}', this.checked)" />
+        <span>Red</span>
+      </label>`;
+
     const asOnLabel = state.repBrand === 'Panther' ? state.Panther.asOn
       : state.repBrand === 'Rashmi' ? state.Rashmi.asOn
       : [state.Panther.asOn, state.Rashmi.asOn].filter(Boolean).join(' / ');
 
-    let html = `<div class="report-sheet-banner">
-      <span>KALLATRA CORE — ${state.repBrand === 'All' ? 'PANTHER & RASHMI' : state.repBrand.toUpperCase()} DEBTORS (${so === 'All' ? 'All ASOs' : so})</span>
-      <span>${asOnLabel || ''}</span>
-    </div>
-    <table class="report-table">
-      <thead><tr>
-        <th>Sl No</th>
-        <th>Party's Name</th>
-        <th>SO Name</th>
-        <th>Total Pending</th>
-        <th>&lt; 4 days</th>
-        <th>5 to 7 days</th>
-        <th>8 to 14 days</th>
-        <th>15 to 21 days</th>
-        <th>22 to 30 days</th>
-        <th>&gt; 30 days</th>
-      </tr></thead><tbody>`;
+    // Checkbox row sits OUTSIDE the bordered #reportExportTarget container so it never appears in the exported PNG
+    let html = `<div class="report-sheet">
+      <table class="report-chk-table" aria-label="Column red color toggles">
+        <tr>
+          <td style="width:42px;"></td>
+          <td>${chk('party', "Party's Name")}</td>
+          <td>${chk('so', 'SO Name')}</td>
+          <td>${chk('pending', 'Total Pending')}</td>
+          <td>${chk('a0', '< 4 days')}</td>
+          <td>${chk('a1', '5 to 7 days')}</td>
+          <td>${chk('a2', '8 to 14 days')}</td>
+          <td>${chk('a3', '15 to 21 days')}</td>
+          <td>${chk('a4', '22 to 30 days')}</td>
+          <td>${chk('a5', '> 30 days')}</td>
+        </tr>
+      </table>
+
+      <div class="report-export-wrap" id="reportExportTarget">
+        <div class="report-sheet-banner">
+          <span>KALLATRA CORE — ${state.repBrand === 'All' ? 'PANTHER & RASHMI' : state.repBrand.toUpperCase()} DEBTORS (${so === 'All' ? 'All ASOs' : so})</span>
+          <span>${asOnLabel || ''}</span>
+        </div>
+        <table class="report-table">
+          <thead><tr>
+            <th>Sl No</th>
+            <th>Party's Name</th>
+            <th>SO Name</th>
+            <th>Total Pending</th>
+            <th>&lt; 4 days</th>
+            <th>5 to 7 days</th>
+            <th>8 to 14 days</th>
+            <th>15 to 21 days</th>
+            <th>22 to 30 days</th>
+            <th>&gt; 30 days</th>
+          </tr></thead><tbody>`;
 
     customers.forEach((c, i) => {
       html += `<tr>
@@ -1022,17 +1117,19 @@
     });
 
     html += `<tr class="grand-total">
-      <td class="sl"></td>
-      <td class="l">Total (${customers.length} Parties)</td>
-      <td class="l"></td>
-      <td class="r">${formatExcelNum(tPend)}</td>
-      <td class="r">${formatExcelNum(t0)}</td>
-      <td class="r">${formatExcelNum(t1)}</td>
-      <td class="r">${formatExcelNum(t2)}</td>
-      <td class="r">${formatExcelNum(t3)}</td>
-      <td class="r">${formatExcelNum(t4)}</td>
-      <td class="r">${formatExcelNum(t5)}</td>
-    </tr></tbody></table>`;
+          <td class="sl"></td>
+          <td class="l">Total (${customers.length} Parties)</td>
+          <td class="l"></td>
+          <td class="r">${formatExcelNum(tPend)}</td>
+          <td class="r">${formatExcelNum(t0)}</td>
+          <td class="r">${formatExcelNum(t1)}</td>
+          <td class="r">${formatExcelNum(t2)}</td>
+          <td class="r">${formatExcelNum(t3)}</td>
+          <td class="r">${formatExcelNum(t4)}</td>
+          <td class="r">${formatExcelNum(t5)}</td>
+        </tr></tbody></table>
+      </div>
+    </div>`;
 
     area.innerHTML = html;
   }
