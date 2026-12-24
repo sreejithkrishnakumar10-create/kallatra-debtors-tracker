@@ -33,11 +33,11 @@
       z-index: 20;
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
-    .header-inner { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; }
+    .header-inner { max-width: 1220px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; }
     .brand-title { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
     .brand-sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
 
-    .nav-tabs { max-width: 1180px; margin: 0 auto; display: flex; gap: 6px; }
+    .nav-tabs { max-width: 1220px; margin: 0 auto; display: flex; gap: 6px; }
     .nav-tab {
       background: transparent;
       color: rgba(255,255,255,0.75);
@@ -73,7 +73,7 @@
     .btn-header { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.28); }
     .btn-header:hover { background: rgba(255,255,255,0.24); }
 
-    .container { max-width: 1180px; margin: 16px auto; padding: 0 14px; }
+    .container { max-width: 1220px; margin: 16px auto; padding: 0 14px; }
 
     .card {
       background: var(--card);
@@ -167,7 +167,7 @@
     .badge-rashmi { background: #fef3c7; color: var(--rashmi); }
     .text-danger { color: var(--danger); font-weight: 700; }
 
-    /* Compact, aligned invoice drill-down table for clean WhatsApp screenshots */
+    /* Compact, aligned invoice drill-down table */
     tr.inv-container td {
       background: #f1f5f9;
       padding: 10px 14px;
@@ -193,38 +193,41 @@
       justify-content: space-between;
       gap: 16px;
     }
-    table.inv-table {
-      width: auto;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-    table.inv-table th, table.inv-table td {
-      padding: 6px 14px;
-      border-bottom: 1px solid #e5e7eb;
-      white-space: nowrap;
-    }
+    table.inv-table { width: auto; border-collapse: collapse; font-size: 12.5px; }
+    table.inv-table th, table.inv-table td { padding: 6px 14px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
     table.inv-table tbody tr:last-child td { border-bottom: none; }
-    table.inv-table th {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.35px;
-      color: #475569;
-      background: #f8fafc;
-      font-weight: 700;
-    }
+    table.inv-table th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.35px; color: #475569; background: #f8fafc; font-weight: 700; }
     table.inv-table .col-l { text-align: left; }
     table.inv-table .col-r { text-align: right; }
 
-    /* Reports Tab — External column checkboxes + Exportable Excel-style grid */
-    .report-scroll-outer { overflow-x: auto; padding-bottom: 4px; }
-    .report-sheet {
-      display: inline-block;
-      min-width: 100%;
-      background: #fff;
+    /* Reports Tab — External LEFT checkbox rail + Unclipped Exportable Excel Grid */
+    .report-scroll-outer { overflow-x: auto; padding-bottom: 6px; }
+    .report-flex-wrap { display: inline-flex; align-items: stretch; }
+
+    .report-chk-rail {
+      display: flex;
+      flex-direction: column;
+      padding-right: 8px;
+      flex-shrink: 0;
     }
+    .chk-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      box-sizing: border-box;
+    }
+    .chk-cell input[type="checkbox"] {
+      accent-color: var(--danger);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
     .report-export-wrap {
       background: #fff;
       border: 1px solid #9ca3af;
+      display: inline-block;
     }
     .report-sheet-banner {
       background: #e8eef5;
@@ -233,53 +236,25 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #1e3a5f;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 24px;
+      white-space: nowrap;
     }
     table.report-table {
-      width: 100%;
+      width: auto;
       border-collapse: collapse;
       font-size: 12.5px;
       font-family: "Segoe UI", Calibri, Arial, sans-serif;
     }
     table.report-table th, table.report-table td {
       border: 1px solid #9ca3af;
-      padding: 4px 8px;
+      padding: 4px 10px;
       white-space: nowrap;
+      line-height: 1.35;
+      box-sizing: border-box;
     }
-    /* Checkbox row sitting outside the table border */
-    table.report-chk-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 4px;
-      font-size: 11px;
-    }
-    table.report-chk-table td {
-      padding: 2px 4px;
-      text-align: center;
-      white-space: nowrap;
-      color: var(--muted);
-    }
-    table.report-chk-table input[type="checkbox"] {
-      accent-color: var(--danger);
-      width: 15px;
-      height: 15px;
-      cursor: pointer;
-      vertical-align: middle;
-    }
-    .chk-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      font-weight: 600;
-      user-select: none;
-    }
-    .chk-label.active { color: var(--danger); }
-
     table.report-table thead th {
       background: #f1f5f9;
       color: #111827;
@@ -298,7 +273,12 @@
       border-top: 2px solid #4b5563;
       color: #111827;
     }
-    .cell-red { color: #dc2626 !important; font-weight: 600; }
+    /* Entire row turns red when its external checkbox is ticked */
+    table.report-table tr.row-red td {
+      color: #dc2626 !important;
+      font-weight: 600;
+    }
+    table.report-table tr.row-red td.tot-bold { font-weight: 700; }
 
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
@@ -338,13 +318,11 @@
 
 <div class="container">
 
-  <!-- Upload Panel (shared across tabs) -->
+  <!-- Upload Panel -->
   <div class="card" id="uploadPanel">
     <div class="toolbar">
       <strong>Daily Excel Upload (.xlsx)</strong>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn" onclick="clearSavedData()">Clear Local Data</button>
-      </div>
+      <button class="btn" onclick="clearSavedData()">Clear Local Data</button>
     </div>
     <div class="upload-grid">
       <div class="upload-box" id="boxPanther">
@@ -359,14 +337,13 @@
       </div>
     </div>
     <div class="publish-note">
-      <span><strong>Share with team:</strong> After uploading today's Excel file(s), download <code>data.json</code> and upload it to your GitHub repo to replace the old one. Everyone with the link will automatically see the updated report.</span>
+      <span><strong>Share with team:</strong> After uploading today's Excel file(s), download <code>data.json</code> and upload it to your GitHub repo to replace the old one.</span>
       <button class="btn btn-primary" onclick="exportDataJson()">Download data.json</button>
     </div>
   </div>
 
-  <!-- TAB 1: Tracker -->
+  <!-- TAB 1: Customer wise debtors -->
   <div id="tabTracker">
-    <!-- Filters -->
     <div class="card">
       <div class="filters-row">
         <div class="field">
@@ -390,7 +367,6 @@
       </div>
     </div>
 
-    <!-- KPIs -->
     <div class="kpi-grid">
       <div class="kpi">
         <div class="kpi-label">Total Pending</div>
@@ -404,7 +380,6 @@
       </div>
     </div>
 
-    <!-- Ageing Breakdown -->
     <div class="card">
       <strong style="font-size:13px;">Ageing Breakdown</strong>
       <div class="ageing-bar-grid">
@@ -417,7 +392,6 @@
       </div>
     </div>
 
-    <!-- Customer Table -->
     <div class="card">
       <div class="toolbar">
         <strong style="font-size:14px;">Customer wise debtors <span style="color:var(--muted); font-weight:400; font-size:12px;">(Tap a customer to view invoices)</span></strong>
@@ -459,12 +433,13 @@
             <option value="pending_desc">Pending Amount (Highest)</option>
           </select>
         </div>
-        <div class="field" style="display:flex; justify-content:flex-end;">
-          <button class="btn btn-whatsapp" id="exportImgBtn" onclick="exportReportImage()" style="width:100%; justify-content:center; padding:10px 14px;">Export as Image (PNG)</button>
+        <div class="field" style="display:flex; gap:8px;">
+          <button class="btn" onclick="clearRedRows()" style="padding:10px 12px; white-space:nowrap;">Clear Ticks</button>
+          <button class="btn btn-whatsapp" id="exportImgBtn" onclick="exportReportImage()" style="flex:1; justify-content:center; padding:10px 14px; white-space:nowrap;">Export Image (PNG)</button>
         </div>
       </div>
       <div style="font-size:11.5px; color:var(--muted); margin-top:8px;">
-        Tick the checkbox above any column to turn that entire column red. Checkboxes are excluded from the exported image.
+        Tick the checkbox on the left of any customer row to turn their name, pending, and all ageing amounts red. Checkboxes are excluded from the downloaded PNG.
       </div>
     </div>
 
@@ -482,7 +457,7 @@
     tab: 'tracker',
     brand: 'All',
     repBrand: 'All',
-    redCols: { party: false, so: false, pending: false, a0: false, a1: false, a2: false, a3: false, a4: false, a5: true },
+    redParties: {},
     Panther: { rows: [], asOn: '', updatedAt: 0 },
     Rashmi: { rows: [], asOn: '', updatedAt: 0 },
     expanded: {}
@@ -582,12 +557,46 @@
     }
   }
 
-  function toggleRedCol(col, checked) {
-    state.redCols[col] = checked;
-    renderReports();
+  function toggleRedParty(encodedParty, checked) {
+    const party = decodeURIComponent(encodedParty);
+    if (checked) {
+      state.redParties[party] = true;
+    } else {
+      delete state.redParties[party];
+    }
+    const row = document.querySelector(`tr[data-party="${CSS.escape(party)}"]`);
+    if (row) row.classList.toggle('row-red', checked);
   }
 
-  // ---- Export Reports Table as a single High-Quality PNG Image ----
+  function clearRedRows() {
+    state.redParties = {};
+    renderReports();
+    toast('All row highlights cleared');
+  }
+
+  // Sync external checkbox rail heights exactly to table banner, header, and each customer row
+  function syncCheckboxRailHeights() {
+    const rail = document.getElementById('reportChkRail');
+    const banner = document.getElementById('reportBanner');
+    const table = document.getElementById('reportTable');
+    if (!rail || !banner || !table) return;
+
+    const headSpacer = rail.querySelector('[data-spacer="header"]');
+    const thead = table.querySelector('thead');
+    if (headSpacer && thead) {
+      headSpacer.style.height = (banner.getBoundingClientRect().height + thead.getBoundingClientRect().height + 1.5) + 'px';
+    }
+
+    const bodyRows = table.querySelectorAll('tbody tr[data-party]');
+    const chkItems = rail.querySelectorAll('.chk-cell[data-row-idx]');
+    bodyRows.forEach((tr, i) => {
+      if (chkItems[i]) {
+        chkItems[i].style.height = tr.getBoundingClientRect().height + 'px';
+      }
+    });
+  }
+
+  // ---- Direct PNG Download to Laptop (unclipped, high-res) ----
   async function exportReportImage() {
     const target = document.getElementById('reportExportTarget');
     if (!target) {
@@ -602,19 +611,21 @@
     const btn = document.getElementById('exportImgBtn');
     const prevLabel = btn.textContent;
     btn.disabled = true;
-    btn.textContent = 'Generating image...';
-    toast('Generating high-quality image...');
+    btn.textContent = 'Saving PNG...';
+    toast('Generating high-quality PNG...');
 
     try {
-      // Capture full unclipped table at 2x resolution
+      const w = Math.ceil(target.scrollWidth) + 2;
+      const h = Math.ceil(target.scrollHeight) + 2;
       const canvas = await html2canvas(target, {
         scale: 2,
         backgroundColor: '#ffffff',
         useCORS: true,
         logging: false,
-        width: target.scrollWidth,
-        height: target.scrollHeight,
-        windowWidth: Math.max(target.scrollWidth + 40, document.documentElement.clientWidth)
+        width: w,
+        height: h,
+        windowWidth: w + 80,
+        windowHeight: h + 80
       });
 
       const so = document.getElementById('repSoFilter').value;
@@ -625,19 +636,7 @@
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1.0));
       if (!blob) throw new Error('Canvas conversion failed');
 
-      // On mobile browsers that support sharing image files, open share sheet for WhatsApp
-      const file = new File([blob], fileName, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: fileName });
-          toast('Image shared!');
-          return;
-        } catch (shareErr) {
-          if (shareErr && shareErr.name === 'AbortError') return;
-        }
-      }
-
-      // Desktop / fallback: direct download as single PNG
+      // Direct file download to laptop/PC Downloads folder
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -645,8 +644,8 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast('High-quality PNG downloaded!');
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast(`Saved ${fileName} to Downloads!`);
     } catch (err) {
       console.error(err);
       toast('Export failed. Try again.');
@@ -730,11 +729,7 @@
       toast('Upload at least one Excel file first');
       return;
     }
-    const payload = {
-      Panther: state.Panther,
-      Rashmi: state.Rashmi,
-      exportedAt: Date.now()
-    };
+    const payload = { Panther: state.Panther, Rashmi: state.Rashmi, exportedAt: Date.now() };
     const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -759,10 +754,7 @@
         const data = new Uint8Array(e.target.result);
         const wb = XLSX.read(data, { type: 'array', sheets: ['Detailed'] });
         const ws = wb.Sheets['Detailed'];
-        if (!ws) {
-          toast('Error: "Detailed" sheet not found in this file.');
-          return;
-        }
+        if (!ws) { toast('Error: "Detailed" sheet not found.'); return; }
 
         const asOnCell = ws['A2'] ? ws['A2'].v : '';
         const asOnStr = String(asOnCell || file.name).trim();
@@ -778,7 +770,6 @@
           const dateVal = get(0);
           const refVal = get(1);
           const partyVal = get(2);
-
           if (!dateVal && !refVal && !partyVal) break;
           if (!partyVal) continue;
 
@@ -812,7 +803,7 @@
         populateReportFilters();
         render();
         renderReports();
-        toast(`Loaded ${rows.length} ${brand} invoices — click "Download data.json" to share`);
+        toast(`Loaded ${rows.length} ${brand} invoices`);
       } catch (err) {
         console.error(err);
         toast('Could not parse file. Check format.');
@@ -1053,41 +1044,46 @@
       tPend += c.pending; t0 += c.a0; t1 += c.a1; t2 += c.a2; t3 += c.a3; t4 += c.a4; t5 += c.a5;
     });
 
-    const rc = state.redCols;
-    const cls = (col, base) => `${base}${rc[col] ? ' cell-red' : ''}`;
-    const chk = (col, label) => `
-      <label class="chk-label ${rc[col] ? 'active' : ''}" title="Turn ${label} column red">
-        <input type="checkbox" ${rc[col] ? 'checked' : ''} onchange="toggleRedCol('${col}', this.checked)" />
-        <span>Red</span>
-      </label>`;
-
     const asOnLabel = state.repBrand === 'Panther' ? state.Panther.asOn
       : state.repBrand === 'Rashmi' ? state.Rashmi.asOn
-      : [state.Panther.asOn, state.Rashmi.asOn].filter(Boolean).join(' / ');
+      : (state.Panther.asOn === state.Rashmi.asOn
+          ? state.Panther.asOn
+          : [state.Panther.asOn, state.Rashmi.asOn].filter(Boolean).join(' / '));
 
-    // Checkbox row sits OUTSIDE the bordered #reportExportTarget container so it never appears in the exported PNG
-    let html = `<div class="report-sheet">
-      <table class="report-chk-table" aria-label="Column red color toggles">
-        <tr>
-          <td style="width:42px;"></td>
-          <td>${chk('party', "Party's Name")}</td>
-          <td>${chk('so', 'SO Name')}</td>
-          <td>${chk('pending', 'Total Pending')}</td>
-          <td>${chk('a0', '< 4 days')}</td>
-          <td>${chk('a1', '5 to 7 days')}</td>
-          <td>${chk('a2', '8 to 14 days')}</td>
-          <td>${chk('a3', '15 to 21 days')}</td>
-          <td>${chk('a4', '22 to 30 days')}</td>
-          <td>${chk('a5', '> 30 days')}</td>
-        </tr>
-      </table>
+    let chkHtml = `<div class="chk-cell" data-spacer="header"></div>`;
+    let rowsHtml = '';
 
+    customers.forEach((c, i) => {
+      const isRed = !!state.redParties[c.party];
+      const enc = encodeURIComponent(c.party);
+      const escAttr = c.party.replace(/"/g, '&quot;');
+
+      chkHtml += `<div class="chk-cell" data-row-idx="${i}">
+        <input type="checkbox" ${isRed ? 'checked' : ''} title="Highlight ${escAttr} in red" onchange="toggleRedParty('${enc}', this.checked)" />
+      </div>`;
+
+      rowsHtml += `<tr data-party="${escAttr}" class="${isRed ? 'row-red' : ''}">
+        <td class="sl">${i + 1}</td>
+        <td class="l">${c.party}</td>
+        <td class="l">${c.so}</td>
+        <td class="r tot-bold">${formatExcelNum(c.pending)}</td>
+        <td class="r">${formatExcelNum(c.a0)}</td>
+        <td class="r">${formatExcelNum(c.a1)}</td>
+        <td class="r">${formatExcelNum(c.a2)}</td>
+        <td class="r">${formatExcelNum(c.a3)}</td>
+        <td class="r">${formatExcelNum(c.a4)}</td>
+        <td class="r">${formatExcelNum(c.a5)}</td>
+      </tr>`;
+    });
+
+    area.innerHTML = `<div class="report-flex-wrap">
+      <div class="report-chk-rail" id="reportChkRail" aria-label="Customer highlight checkboxes">${chkHtml}</div>
       <div class="report-export-wrap" id="reportExportTarget">
-        <div class="report-sheet-banner">
+        <div class="report-sheet-banner" id="reportBanner">
           <span>KALLATRA CORE — ${state.repBrand === 'All' ? 'PANTHER & RASHMI' : state.repBrand.toUpperCase()} DEBTORS (${so === 'All' ? 'All ASOs' : so})</span>
           <span>${asOnLabel || ''}</span>
         </div>
-        <table class="report-table">
+        <table class="report-table" id="reportTable">
           <thead><tr>
             <th>Sl No</th>
             <th>Party's Name</th>
@@ -1099,39 +1095,25 @@
             <th>15 to 21 days</th>
             <th>22 to 30 days</th>
             <th>&gt; 30 days</th>
-          </tr></thead><tbody>`;
-
-    customers.forEach((c, i) => {
-      html += `<tr>
-        <td class="sl">${i + 1}</td>
-        <td class="${cls('party', 'l')}">${c.party}</td>
-        <td class="${cls('so', 'l')}">${c.so}</td>
-        <td class="${cls('pending', 'r tot-bold')}">${formatExcelNum(c.pending)}</td>
-        <td class="${cls('a0', 'r')}">${formatExcelNum(c.a0)}</td>
-        <td class="${cls('a1', 'r')}">${formatExcelNum(c.a1)}</td>
-        <td class="${cls('a2', 'r')}">${formatExcelNum(c.a2)}</td>
-        <td class="${cls('a3', 'r')}">${formatExcelNum(c.a3)}</td>
-        <td class="${cls('a4', 'r')}">${formatExcelNum(c.a4)}</td>
-        <td class="${cls('a5', 'r')}">${formatExcelNum(c.a5)}</td>
-      </tr>`;
-    });
-
-    html += `<tr class="grand-total">
-          <td class="sl"></td>
-          <td class="l">Total (${customers.length} Parties)</td>
-          <td class="l"></td>
-          <td class="r">${formatExcelNum(tPend)}</td>
-          <td class="r">${formatExcelNum(t0)}</td>
-          <td class="r">${formatExcelNum(t1)}</td>
-          <td class="r">${formatExcelNum(t2)}</td>
-          <td class="r">${formatExcelNum(t3)}</td>
-          <td class="r">${formatExcelNum(t4)}</td>
-          <td class="r">${formatExcelNum(t5)}</td>
-        </tr></tbody></table>
+          </tr></thead>
+          <tbody>${rowsHtml}
+          <tr class="grand-total">
+            <td class="sl"></td>
+            <td class="l">Total (${customers.length} Parties)</td>
+            <td class="l"></td>
+            <td class="r">${formatExcelNum(tPend)}</td>
+            <td class="r">${formatExcelNum(t0)}</td>
+            <td class="r">${formatExcelNum(t1)}</td>
+            <td class="r">${formatExcelNum(t2)}</td>
+            <td class="r">${formatExcelNum(t3)}</td>
+            <td class="r">${formatExcelNum(t4)}</td>
+            <td class="r">${formatExcelNum(t5)}</td>
+          </tr></tbody>
+        </table>
       </div>
     </div>`;
 
-    area.innerHTML = html;
+    requestAnimationFrame(syncCheckboxRailHeights);
   }
 
   function copySummary() {
@@ -1166,6 +1148,10 @@
       .then(() => toast('Summary copied for WhatsApp!'))
       .catch(() => toast('Copy failed — try manually'));
   }
+
+  window.addEventListener('resize', () => {
+    if (state.tab === 'reports') syncCheckboxRailHeights();
+  });
 
   // ---- Init ----
   (async () => {
