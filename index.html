@@ -26,15 +26,31 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 16px 20px;
+      padding: 14px 20px 0;
       position: sticky;
       top: 0;
       z-index: 20;
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
-    .header-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .header-inner { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; }
     .brand-title { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
     .brand-sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+
+    .nav-tabs { max-width: 1180px; margin: 0 auto; display: flex; gap: 6px; }
+    .nav-tab {
+      background: transparent;
+      color: rgba(255,255,255,0.75);
+      border: none;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .nav-tab:hover { color: #fff; }
+    .nav-tab.active { color: #fff; border-bottom-color: #60a5fa; }
+
     .btn {
       border: 1px solid var(--border);
       background: #fff;
@@ -55,7 +71,7 @@
     .btn-header { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.28); }
     .btn-header:hover { background: rgba(255,255,255,0.24); }
 
-    .container { max-width: 1100px; margin: 16px auto; padding: 0 14px; }
+    .container { max-width: 1180px; margin: 16px auto; padding: 0 14px; }
 
     .card {
       background: var(--card);
@@ -95,7 +111,7 @@
     }
     input[type="file"] { font-size: 12px; }
 
-    .filters-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+    .filters-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: end; }
     .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.4px; }
     select, input[type="text"] {
       width: 100%;
@@ -120,10 +136,10 @@
     }
     .seg button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
     .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--primary); }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--primary); }
     .kpi-val.danger { color: var(--danger); }
     .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
@@ -197,6 +213,82 @@
     table.inv-table .col-l { text-align: left; }
     table.inv-table .col-r { text-align: right; }
 
+    /* Reports Tab — WhatsApp-ready Excel-style grid */
+    .red-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+    .red-toggles-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-right: 4px; }
+    .red-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      user-select: none;
+    }
+    .red-chip input { accent-color: var(--danger); cursor: pointer; }
+    .red-chip.active { background: var(--danger-bg); border-color: #fca5a5; color: var(--danger); }
+
+    .report-sheet {
+      background: #fff;
+      border: 1px solid #9ca3af;
+      overflow-x: auto;
+    }
+    .report-sheet-banner {
+      background: #e8eef5;
+      border-bottom: 1.5px solid #9ca3af;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e3a5f;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    table.report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    }
+    table.report-table th, table.report-table td {
+      border: 1px solid #9ca3af;
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+    table.report-table thead th {
+      background: #f1f5f9;
+      color: #111827;
+      font-weight: 700;
+      text-align: center;
+      font-size: 12px;
+    }
+    table.report-table tbody tr:nth-child(even) { background: #fafafa; }
+    table.report-table td.sl { text-align: center; color: #374151; width: 42px; }
+    table.report-table td.l { text-align: left; }
+    table.report-table td.r { text-align: right; font-variant-numeric: tabular-nums; }
+    table.report-table td.tot-bold { font-weight: 700; }
+    table.report-table tr.grand-total td {
+      background: #e8eef5;
+      font-weight: 800;
+      border-top: 2px solid #4b5563;
+      color: #111827;
+    }
+    .cell-red { color: #dc2626 !important; font-weight: 600; }
+
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
     .status-toast {
@@ -227,11 +319,15 @@
       <button class="btn btn-whatsapp" onclick="copySummary()">Share Summary</button>
     </div>
   </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="tracker" onclick="switchTab('tracker')">Customer wise debtors</button>
+    <button class="nav-tab" data-tab="reports" onclick="switchTab('reports')">Reports (WhatsApp)</button>
+  </div>
 </header>
 
 <div class="container">
 
-  <!-- Upload Panel -->
+  <!-- Upload Panel (shared across tabs) -->
   <div class="card" id="uploadPanel">
     <div class="toolbar">
       <strong>Daily Excel Upload (.xlsx)</strong>
@@ -257,79 +353,119 @@
     </div>
   </div>
 
-  <!-- Filters -->
-  <div class="card">
-    <div class="filters-row">
-      <div class="field">
-        <label>Brand</label>
-        <div class="seg" id="brandSeg">
-          <button data-brand="All" class="active" onclick="setBrand('All')">All</button>
-          <button data-brand="Panther" onclick="setBrand('Panther')">Panther</button>
-          <button data-brand="Rashmi" onclick="setBrand('Rashmi')">Rashmi</button>
+  <!-- TAB 1: Tracker -->
+  <div id="tabTracker">
+    <!-- Filters -->
+    <div class="card">
+      <div class="filters-row">
+        <div class="field">
+          <label>Brand</label>
+          <div class="seg" id="brandSeg">
+            <button data-brand="All" class="active" onclick="setBrand('All')">All</button>
+            <button data-brand="Panther" onclick="setBrand('Panther')">Panther</button>
+            <button data-brand="Rashmi" onclick="setBrand('Rashmi')">Rashmi</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>ASO / SO Name</label>
+          <select id="soFilter" onchange="render()">
+            <option value="All">All ASOs / SOs</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Search Customer</label>
+          <input type="text" id="searchInput" placeholder="Type customer name..." oninput="render()" />
         </div>
       </div>
-      <div class="field">
-        <label>ASO / SO Name</label>
-        <select id="soFilter" onchange="render()">
-          <option value="All">All ASOs / SOs</option>
+    </div>
+
+    <!-- KPIs (Active Dealers removed) -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Pending</div>
+        <div class="kpi-val" id="kpiTotal">₹0</div>
+        <div class="kpi-sub" id="kpiInvoices">0 invoices</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Overdue &gt; 30 Days</div>
+        <div class="kpi-val danger" id="kpiGt30">₹0</div>
+        <div class="kpi-sub" id="kpiGt30Pct">0% of total</div>
+      </div>
+    </div>
+
+    <!-- Ageing Breakdown -->
+    <div class="card">
+      <strong style="font-size:13px;">Ageing Breakdown</strong>
+      <div class="ageing-bar-grid">
+        <div class="age-pill"><div class="lbl">&lt; 4 days</div><div class="amt" id="age0">₹0</div></div>
+        <div class="age-pill"><div class="lbl">5–7 days</div><div class="amt" id="age1">₹0</div></div>
+        <div class="age-pill"><div class="lbl">8–14 days</div><div class="amt" id="age2">₹0</div></div>
+        <div class="age-pill"><div class="lbl">15–21 days</div><div class="amt" id="age3">₹0</div></div>
+        <div class="age-pill"><div class="lbl">22–30 days</div><div class="amt" id="age4">₹0</div></div>
+        <div class="age-pill gt30"><div class="lbl">&gt; 30 days</div><div class="amt" id="age5">₹0</div></div>
+      </div>
+    </div>
+
+    <!-- Customer Table -->
+    <div class="card">
+      <div class="toolbar">
+        <strong style="font-size:14px;">Customer wise debtors <span style="color:var(--muted); font-weight:400; font-size:12px;">(Tap a customer to view invoices)</span></strong>
+        <select id="sortSelect" style="width:auto;" onchange="render()">
+          <option value="pending_desc">Sort: Highest Pending</option>
+          <option value="gt30_desc">Sort: Highest &gt; 30 Days</option>
+          <option value="name_asc">Sort: Customer Name (A–Z)</option>
         </select>
       </div>
-      <div class="field">
-        <label>District</label>
-        <select id="districtFilter" onchange="render()">
-          <option value="All">All Districts</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Search Dealer</label>
-        <input type="text" id="searchInput" placeholder="Type dealer name..." oninput="render()" />
+      <div class="table-wrap" id="tableArea">
+        <div class="empty">No data loaded yet. Upload your daily Panther and/or Rashmi Excel report above.</div>
       </div>
     </div>
   </div>
 
-  <!-- KPIs -->
-  <div class="kpi-grid">
-    <div class="kpi">
-      <div class="kpi-label">Total Pending</div>
-      <div class="kpi-val" id="kpiTotal">₹0</div>
-      <div class="kpi-sub" id="kpiInvoices">0 invoices</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Overdue &gt; 30 Days</div>
-      <div class="kpi-val danger" id="kpiGt30">₹0</div>
-      <div class="kpi-sub" id="kpiGt30Pct">0% of total</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Active Dealers</div>
-      <div class="kpi-val" id="kpiDealers">0</div>
-      <div class="kpi-sub" id="kpiFilterTag">All Brands</div>
-    </div>
-  </div>
+  <!-- TAB 2: Reports (WhatsApp Share Table) -->
+  <div id="tabReports" style="display:none;">
+    <div class="card">
+      <div class="filters-row">
+        <div class="field">
+          <label>Report Brand</label>
+          <div class="seg" id="repBrandSeg">
+            <button data-rbrand="All" class="active" onclick="setReportBrand('All')">All</button>
+            <button data-rbrand="Panther" onclick="setReportBrand('Panther')">Panther</button>
+            <button data-rbrand="Rashmi" onclick="setReportBrand('Rashmi')">Rashmi</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Filter ASO / SO</label>
+          <select id="repSoFilter" onchange="renderReports()">
+            <option value="All">All ASOs / SOs</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Sort By</label>
+          <select id="repSortSelect" onchange="renderReports()">
+            <option value="name_asc">Dealer Wise (A–Z)</option>
+            <option value="aso_asc">ASO Wise (A–Z)</option>
+            <option value="pending_desc">Pending Amount (Highest)</option>
+          </select>
+        </div>
+      </div>
 
-  <!-- Ageing Breakdown -->
-  <div class="card">
-    <strong style="font-size:13px;">Ageing Breakdown</strong>
-    <div class="ageing-bar-grid">
-      <div class="age-pill"><div class="lbl">&lt; 4 days</div><div class="amt" id="age0">₹0</div></div>
-      <div class="age-pill"><div class="lbl">5–7 days</div><div class="amt" id="age1">₹0</div></div>
-      <div class="age-pill"><div class="lbl">8–14 days</div><div class="amt" id="age2">₹0</div></div>
-      <div class="age-pill"><div class="lbl">15–21 days</div><div class="amt" id="age3">₹0</div></div>
-      <div class="age-pill"><div class="lbl">22–30 days</div><div class="amt" id="age4">₹0</div></div>
-      <div class="age-pill gt30"><div class="lbl">&gt; 30 days</div><div class="amt" id="age5">₹0</div></div>
+      <!-- Column Red-Text Toggles -->
+      <div class="red-toggles">
+        <span class="red-toggles-title">Red Text Columns:</span>
+        <label class="red-chip" data-col="party"><input type="checkbox" onchange="toggleRedCol('party', this)" /> Party's Name</label>
+        <label class="red-chip" data-col="so"><input type="checkbox" onchange="toggleRedCol('so', this)" /> SO Name</label>
+        <label class="red-chip" data-col="pending"><input type="checkbox" onchange="toggleRedCol('pending', this)" /> Total Pending</label>
+        <label class="red-chip" data-col="a0"><input type="checkbox" onchange="toggleRedCol('a0', this)" /> &lt; 4 days</label>
+        <label class="red-chip" data-col="a1"><input type="checkbox" onchange="toggleRedCol('a1', this)" /> 5 to 7 days</label>
+        <label class="red-chip" data-col="a2"><input type="checkbox" onchange="toggleRedCol('a2', this)" /> 8 to 14 days</label>
+        <label class="red-chip" data-col="a3"><input type="checkbox" onchange="toggleRedCol('a3', this)" /> 15 to 21 days</label>
+        <label class="red-chip" data-col="a4"><input type="checkbox" onchange="toggleRedCol('a4', this)" /> 22 to 30 days</label>
+        <label class="red-chip active" data-col="a5"><input type="checkbox" checked onchange="toggleRedCol('a5', this)" /> &gt; 30 days</label>
+      </div>
     </div>
-  </div>
 
-  <!-- Dealer Table -->
-  <div class="card">
-    <div class="toolbar">
-      <strong style="font-size:14px;">Dealerwise Debtors <span style="color:var(--muted); font-weight:400; font-size:12px;">(Tap a dealer to view invoices)</span></strong>
-      <select id="sortSelect" style="width:auto;" onchange="render()">
-        <option value="pending_desc">Sort: Highest Pending</option>
-        <option value="gt30_desc">Sort: Highest &gt; 30 Days</option>
-        <option value="name_asc">Sort: Dealer Name (A–Z)</option>
-      </select>
-    </div>
-    <div class="table-wrap" id="tableArea">
+    <div class="report-sheet" id="reportArea">
       <div class="empty">No data loaded yet. Upload your daily Panther and/or Rashmi Excel report above.</div>
     </div>
   </div>
@@ -340,7 +476,10 @@
 
 <script>
   let state = {
+    tab: 'tracker',
     brand: 'All',
+    repBrand: 'All',
+    redCols: { party: false, so: false, pending: false, a0: false, a1: false, a2: false, a3: false, a4: false, a5: true },
     Panther: { rows: [], asOn: '', updatedAt: 0 },
     Rashmi: { rows: [], asOn: '', updatedAt: 0 },
     expanded: {}
@@ -361,18 +500,21 @@
     return '₹' + Math.round(v).toLocaleString('en-IN');
   }
 
+  function formatExcelNum(v) {
+    if (!v) return '';
+    return v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
   function formatDays(n) {
     return Math.abs(n) === 1 ? `${n} day` : `${n} days`;
   }
 
-  // Extract credit days from payment terms (e.g., "15 Days Credit" -> 15, "50% advance & 10 days" -> 10, "Advance" -> 0)
   function parseCreditDays(terms) {
     const s = String(terms || '').trim();
     const m = s.match(/(\d+)\s*days?/i);
     return m ? parseInt(m[1], 10) : 0;
   }
 
-  // Parse DD-MM-YYYY / DD/MM/YYYY / DD.MM.YYYY into UTC midnight timestamp
   function parseDMYToUTC(str) {
     const s = String(str || '').trim();
     const m = s.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
@@ -384,7 +526,6 @@
     return Date.UTC(y, mo, d);
   }
 
-  // Calculate overdue days inclusively: (As On Date - Invoice Date + 1) - Credit Days
   function computeOverdueDays(invDateStr, terms, asOnStr, fallback) {
     const invUTC = parseDMYToUTC(invDateStr);
     let asOnUTC = parseDMYToUTC(asOnStr);
@@ -422,6 +563,26 @@
   function toggleUpload() {
     const p = document.getElementById('uploadPanel');
     p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.getElementById('tabTracker').style.display = tab === 'tracker' ? 'block' : 'none';
+    document.getElementById('tabReports').style.display = tab === 'reports' ? 'block' : 'none';
+    if (tab === 'reports') {
+      populateReportFilters();
+      renderReports();
+    } else {
+      populateFilters();
+      render();
+    }
+  }
+
+  function toggleRedCol(col, checkbox) {
+    state.redCols[col] = checkbox.checked;
+    checkbox.parentElement.classList.toggle('active', checkbox.checked);
+    renderReports();
   }
 
   // ---- IndexedDB persistence ----
@@ -486,7 +647,9 @@
       }
       updateMeta();
       populateFilters();
+      populateReportFilters();
       render();
+      renderReports();
       toast('Local data cleared');
     };
   }
@@ -558,7 +721,6 @@
             ref: String(refVal || '').trim(),
             party: String(partyVal || '').trim(),
             terms: termsStr,
-            district: String(get(4) || 'Unknown').trim().replace(/,$/, ''),
             so: normalizeSO(get(5)),
             pending: num(get(6)),
             a0: num(get(7)),
@@ -576,7 +738,9 @@
         await saveBrand(brand, payload);
         updateMeta();
         populateFilters();
+        populateReportFilters();
         render();
+        renderReports();
         toast(`Loaded ${rows.length} ${brand} invoices — click "Download data.json" to share`);
       } catch (err) {
         console.error(err);
@@ -608,13 +772,13 @@
       : 'Upload Panther (JSPL) or Rashmi (Others) report to begin';
   }
 
-  function getBrandRows() {
+  function getRowsForBrand(b) {
     const withCalc = (arr, asOnStr) => arr.map(r => ({
       ...r,
       overdue: computeOverdueDays(r.date, r.terms, asOnStr, r.overdue)
     }));
-    if (state.brand === 'Panther') return withCalc(state.Panther.rows, state.Panther.asOn);
-    if (state.brand === 'Rashmi') return withCalc(state.Rashmi.rows, state.Rashmi.asOn);
+    if (b === 'Panther') return withCalc(state.Panther.rows, state.Panther.asOn);
+    if (b === 'Rashmi') return withCalc(state.Rashmi.rows, state.Rashmi.asOn);
     return [
       ...withCalc(state.Panther.rows, state.Panther.asOn),
       ...withCalc(state.Rashmi.rows, state.Rashmi.asOn)
@@ -630,43 +794,50 @@
     render();
   }
 
+  function setReportBrand(b) {
+    state.repBrand = b;
+    document.querySelectorAll('#repBrandSeg button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.rbrand === b);
+    });
+    populateReportFilters();
+    renderReports();
+  }
+
   function populateFilters() {
-    const rows = getBrandRows();
+    const rows = getRowsForBrand(state.brand);
     const soSel = document.getElementById('soFilter');
-    const distSel = document.getElementById('districtFilter');
     const prevSO = soSel.value;
-    const prevDist = distSel.value;
-
     const sos = [...new Set(rows.map(r => r.so))].sort();
-    const dists = [...new Set(rows.map(r => r.district))].sort();
-
     soSel.innerHTML = '<option value="All">All ASOs / SOs</option>' + sos.map(s => `<option value="${s}">${s}</option>`).join('');
-    distSel.innerHTML = '<option value="All">All Districts</option>' + dists.map(d => `<option value="${d}">${d}</option>`).join('');
-
     if (sos.includes(prevSO)) soSel.value = prevSO;
-    if (dists.includes(prevDist)) distSel.value = prevDist;
+  }
+
+  function populateReportFilters() {
+    const rows = getRowsForBrand(state.repBrand);
+    const soSel = document.getElementById('repSoFilter');
+    const prevSO = soSel.value;
+    const sos = [...new Set(rows.map(r => r.so))].sort();
+    soSel.innerHTML = '<option value="All">All ASOs / SOs</option>' + sos.map(s => `<option value="${s}">${s}</option>`).join('');
+    if (sos.includes(prevSO)) soSel.value = prevSO;
   }
 
   function getFilteredRows() {
     const so = document.getElementById('soFilter').value;
-    const dist = document.getElementById('districtFilter').value;
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
-    return getBrandRows().filter(r => {
+    return getRowsForBrand(state.brand).filter(r => {
       if (so !== 'All' && r.so !== so) return false;
-      if (dist !== 'All' && r.district !== dist) return false;
       if (q && !r.party.toLowerCase().includes(q)) return false;
       return true;
     });
   }
 
-  function groupDealers(rows) {
+  function groupCustomers(rows) {
     const map = {};
     rows.forEach(r => {
       const key = r.party;
       if (!map[key]) {
         map[key] = {
           party: r.party,
-          district: r.district,
           so: r.so,
           brands: new Set(),
           pending: 0, a0: 0, a1: 0, a2: 0, a3: 0, a4: 0, a5: 0,
@@ -682,14 +853,14 @@
     return Object.values(map);
   }
 
-  function toggleDealer(key) {
+  function toggleCustomer(key) {
     state.expanded[key] = !state.expanded[key];
     render();
   }
 
   function render() {
     const rows = getFilteredRows();
-    const dealers = groupDealers(rows);
+    const customers = groupCustomers(rows);
 
     let total = 0, a0 = 0, a1 = 0, a2 = 0, a3 = 0, a4 = 0, a5 = 0;
     rows.forEach(r => {
@@ -700,8 +871,6 @@
     document.getElementById('kpiInvoices').textContent = `${rows.length} invoices`;
     document.getElementById('kpiGt30').textContent = formatINR(a5);
     document.getElementById('kpiGt30Pct').textContent = total ? `${((a5 / total) * 100).toFixed(1)}% of total` : '0% of total';
-    document.getElementById('kpiDealers').textContent = dealers.length;
-    document.getElementById('kpiFilterTag').textContent = state.brand === 'All' ? 'All Brands' : state.brand;
 
     document.getElementById('age0').textContent = formatINR(a0);
     document.getElementById('age1').textContent = formatINR(a1);
@@ -711,21 +880,21 @@
     document.getElementById('age5').textContent = formatINR(a5);
 
     const sort = document.getElementById('sortSelect').value;
-    dealers.sort((x, y) => {
+    customers.sort((x, y) => {
       if (sort === 'gt30_desc') return y.a5 - x.a5;
       if (sort === 'name_asc') return x.party.localeCompare(y.party);
       return y.pending - x.pending;
     });
 
     const area = document.getElementById('tableArea');
-    if (!dealers.length) {
+    if (!customers.length) {
       area.innerHTML = '<div class="empty">No matching debtors found. Try changing filters or upload today\'s file.</div>';
       return;
     }
 
     let html = `<table class="dealer-table">
       <thead><tr>
-        <th>Dealer / Party</th>
+        <th>Customer / Party</th>
         <th>Total Pending</th>
         <th>&lt; 4d</th>
         <th>5–7d</th>
@@ -735,14 +904,14 @@
         <th>&gt; 30d</th>
       </tr></thead><tbody>`;
 
-    dealers.forEach((d) => {
+    customers.forEach((d) => {
       const safeKey = d.party.replace(/'/g, "\\'");
       const badges = [...d.brands].map(b => `<span class="badge ${b === 'Panther' ? 'badge-panther' : 'badge-rashmi'}">${b}</span>`).join('');
       const isOpen = !!state.expanded[d.party];
-      html += `<tr class="dealer-row" onclick="toggleDealer('${safeKey}')">
+      html += `<tr class="dealer-row" onclick="toggleCustomer('${safeKey}')">
         <td>
           <div class="dealer-name">${isOpen ? '▾' : '▸'} ${d.party} ${badges}</div>
-          <div class="dealer-meta">${d.so} • ${d.district} • ${d.invoices.length} inv</div>
+          <div class="dealer-meta">${d.so} • ${d.invoices.length} inv</div>
         </td>
         <td style="font-weight:700;">${formatINR(d.pending)}</td>
         <td>${d.a0 ? formatINR(d.a0) : '-'}</td>
@@ -787,32 +956,121 @@
     area.innerHTML = html;
   }
 
+  function renderReports() {
+    const so = document.getElementById('repSoFilter').value;
+    const rows = getRowsForBrand(state.repBrand).filter(r => so === 'All' || r.so === so);
+    const customers = groupCustomers(rows);
+
+    const area = document.getElementById('reportArea');
+    if (!customers.length) {
+      area.innerHTML = '<div class="empty">No debtors found for the selected filter.</div>';
+      return;
+    }
+
+    const sort = document.getElementById('repSortSelect').value;
+    customers.sort((x, y) => {
+      if (sort === 'aso_asc') {
+        const cmp = x.so.localeCompare(y.so);
+        return cmp !== 0 ? cmp : (y.pending - x.pending);
+      }
+      if (sort === 'pending_desc') return y.pending - x.pending;
+      return x.party.localeCompare(y.party);
+    });
+
+    let tPend = 0, t0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
+    customers.forEach(c => {
+      tPend += c.pending; t0 += c.a0; t1 += c.a1; t2 += c.a2; t3 += c.a3; t4 += c.a4; t5 += c.a5;
+    });
+
+    const rc = state.redCols;
+    const cls = (col, base) => `${base}${rc[col] ? ' cell-red' : ''}`;
+    const asOnLabel = state.repBrand === 'Panther' ? state.Panther.asOn
+      : state.repBrand === 'Rashmi' ? state.Rashmi.asOn
+      : [state.Panther.asOn, state.Rashmi.asOn].filter(Boolean).join(' / ');
+
+    let html = `<div class="report-sheet-banner">
+      <span>KALLATRA CORE — ${state.repBrand === 'All' ? 'PANTHER & RASHMI' : state.repBrand.toUpperCase()} DEBTORS (${so === 'All' ? 'All ASOs' : so})</span>
+      <span>${asOnLabel || ''}</span>
+    </div>
+    <table class="report-table">
+      <thead><tr>
+        <th>Sl No</th>
+        <th>Party's Name</th>
+        <th>SO Name</th>
+        <th>Total Pending</th>
+        <th>&lt; 4 days</th>
+        <th>5 to 7 days</th>
+        <th>8 to 14 days</th>
+        <th>15 to 21 days</th>
+        <th>22 to 30 days</th>
+        <th>&gt; 30 days</th>
+      </tr></thead><tbody>`;
+
+    customers.forEach((c, i) => {
+      html += `<tr>
+        <td class="sl">${i + 1}</td>
+        <td class="${cls('party', 'l')}">${c.party}</td>
+        <td class="${cls('so', 'l')}">${c.so}</td>
+        <td class="${cls('pending', 'r tot-bold')}">${formatExcelNum(c.pending)}</td>
+        <td class="${cls('a0', 'r')}">${formatExcelNum(c.a0)}</td>
+        <td class="${cls('a1', 'r')}">${formatExcelNum(c.a1)}</td>
+        <td class="${cls('a2', 'r')}">${formatExcelNum(c.a2)}</td>
+        <td class="${cls('a3', 'r')}">${formatExcelNum(c.a3)}</td>
+        <td class="${cls('a4', 'r')}">${formatExcelNum(c.a4)}</td>
+        <td class="${cls('a5', 'r')}">${formatExcelNum(c.a5)}</td>
+      </tr>`;
+    });
+
+    html += `<tr class="grand-total">
+      <td class="sl"></td>
+      <td class="l">Total (${customers.length} Parties)</td>
+      <td class="l"></td>
+      <td class="r">${formatExcelNum(tPend)}</td>
+      <td class="r">${formatExcelNum(t0)}</td>
+      <td class="r">${formatExcelNum(t1)}</td>
+      <td class="r">${formatExcelNum(t2)}</td>
+      <td class="r">${formatExcelNum(t3)}</td>
+      <td class="r">${formatExcelNum(t4)}</td>
+      <td class="r">${formatExcelNum(t5)}</td>
+    </tr></tbody></table>`;
+
+    area.innerHTML = html;
+  }
+
   function copySummary() {
-    const rows = getFilteredRows();
+    const rows = state.tab === 'reports'
+      ? getRowsForBrand(state.repBrand).filter(r => {
+          const so = document.getElementById('repSoFilter').value;
+          return so === 'All' || r.so === so;
+        })
+      : getFilteredRows();
     if (!rows.length) { toast('Nothing to share yet'); return; }
-    const dealers = groupDealers(rows).sort((a, b) => b.pending - a.pending);
+    const customers = groupCustomers(rows).sort((a, b) => b.pending - a.pending);
     const total = rows.reduce((s, r) => s + r.pending, 0);
     const gt30 = rows.reduce((s, r) => s + r.a5, 0);
-    const so = document.getElementById('soFilter').value;
+    const brand = state.tab === 'reports' ? state.repBrand : state.brand;
+    const so = state.tab === 'reports'
+      ? document.getElementById('repSoFilter').value
+      : document.getElementById('soFilter').value;
     const lines = [
       `*Kallatra Core — Debtors Summary*`,
-      `Brand: ${state.brand} | ASO: ${so}`,
+      `Brand: ${brand} | ASO: ${so}`,
       `Total Pending: ${formatINR(total)}`,
       `> 30 Days: ${formatINR(gt30)}`,
-      `Dealers: ${dealers.length}`,
+      `Customers: ${customers.length}`,
       `---`
     ];
-    dealers.slice(0, 15).forEach(d => {
+    customers.slice(0, 15).forEach(d => {
       lines.push(`• ${d.party}: ${formatINR(d.pending)}${d.a5 ? ` (>30d: ${formatINR(d.a5)})` : ''}`);
     });
-    if (dealers.length > 15) lines.push(`...and ${dealers.length - 15} more dealers.`);
+    if (customers.length > 15) lines.push(`...and ${customers.length - 15} more customers.`);
 
     navigator.clipboard.writeText(lines.join('\n'))
       .then(() => toast('Summary copied for WhatsApp!'))
       .catch(() => toast('Copy failed — try manually'));
   }
 
-  // ---- Init: prefer whichever is newer between shared data.json and local IndexedDB ----
+  // ---- Init ----
   (async () => {
     const [shared, local] = await Promise.all([loadSharedJson(), loadAllLocal()]);
     ['Panther', 'Rashmi'].forEach(b => {
@@ -828,6 +1086,7 @@
     });
     updateMeta();
     populateFilters();
+    populateReportFilters();
     render();
     if (state.Panther.rows.length || state.Rashmi.rows.length) {
       document.getElementById('uploadPanel').style.display = 'none';
