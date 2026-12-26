@@ -439,7 +439,7 @@
         </div>
       </div>
       <div style="font-size:11.5px; color:var(--muted); margin-top:8px;">
-        Tick the checkbox on the left of any customer row to turn their name, pending, and all ageing amounts red. Export splits long tables into 2 equal PNGs (both with headers).
+        Tick the checkbox on the left of any customer row to turn their name, pending, and all ageing amounts red. Export splits into 2 equal PNGs when showing All ASOs, or downloads 1 single PNG when filtered to a specific ASO.
       </div>
     </div>
 
@@ -609,7 +609,7 @@
     });
   }
 
-  // ---- Export Reports Table as 2 Equal High-Quality PNGs (both with headers) ----
+  // ---- Export Reports Table: 2 Equal PNGs for All ASOs, 1 Single PNG when ASO filter is applied ----
   async function exportReportImage() {
     const target = document.getElementById('reportExportTarget');
     const banner = document.getElementById('reportBanner');
@@ -630,25 +630,31 @@
       return;
     }
 
-    const btn = document.getElementById('exportImgBtn');
-    const prevLabel = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = 'Saving 2 PNGs...';
-    toast('Generating 2 high-quality images...');
+    const so = document.getElementById('repSoFilter').value;
+    const isAsoFiltered = so !== 'All';
+    const safeBrand = state.repBrand === 'All' ? 'All' : state.repBrand;
+    const safeSo = isAsoFiltered ? so.replace(/[^a-zA-Z0-9_-]/g, '_') : 'All-ASOs';
 
-    try {
-      const so = document.getElementById('repSoFilter').value;
-      const safeBrand = state.repBrand === 'All' ? 'All' : state.repBrand;
-      const safeSo = so === 'All' ? 'All-ASOs' : so.replace(/[^a-zA-Z0-9_-]/g, '_');
-
-      // Split rows into 2 equal halves
+    // Split into 2 equal halves only when showing All ASOs; keep as 1 single image for a specific ASO
+    let parts;
+    if (isAsoFiltered) {
+      parts = [{ rows: dataRows, includeTotal: true, suffix: '' }];
+    } else {
       const mid = Math.ceil(dataRows.length / 2);
-      const parts = [
+      parts = [
         { rows: dataRows.slice(0, mid), includeTotal: false, suffix: 'Part1' },
         { rows: dataRows.slice(mid), includeTotal: true, suffix: 'Part2' }
       ].filter(p => p.rows.length > 0);
+    }
 
-      // Measure current column widths so both images line up identically
+    const btn = document.getElementById('exportImgBtn');
+    const prevLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = parts.length > 1 ? 'Saving 2 PNGs...' : 'Saving PNG...';
+    toast(parts.length > 1 ? 'Generating 2 high-quality images...' : 'Generating high-quality image...');
+
+    try {
+      // Measure current column widths so image columns line up identically
       const headerCells = [...table.querySelectorAll('thead th')];
       const colWidths = headerCells.map(th => Math.ceil(th.getBoundingClientRect().width));
 
@@ -656,7 +662,7 @@
         const part = parts[idx];
         const partLabel = parts.length > 1 ? ` (Part ${idx + 1} of ${parts.length})` : '';
 
-        // Build an off-screen clone with banner + header + this half's rows
+        // Build an off-screen clone with banner + header + this part's rows
         const wrap = document.createElement('div');
         wrap.className = 'report-export-wrap';
         wrap.style.position = 'fixed';
@@ -736,7 +742,7 @@
         }
       }
 
-      toast(parts.length > 1 ? 'Saved Part 1 & Part 2 PNGs to Downloads!' : 'Saved PNG to Downloads!');
+      toast(parts.length > 1 ? 'Saved Part 1 & Part 2 PNGs to Downloads!' : `Saved Kallatra-Debtors-${safeBrand}-${safeSo}.png to Downloads!`);
     } catch (err) {
       console.error(err);
       toast('Export failed. Try again.');
